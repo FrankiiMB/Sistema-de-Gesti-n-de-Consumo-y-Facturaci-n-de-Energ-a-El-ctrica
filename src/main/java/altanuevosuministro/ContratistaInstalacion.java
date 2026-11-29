@@ -1,5 +1,6 @@
 package altanuevosuministro;
 
+import aplication.GeneradorCodigo;
 import java.time.LocalDate;
 
 public class ContratistaInstalacion extends Trabajador {

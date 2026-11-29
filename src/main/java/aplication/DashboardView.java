@@ -79,7 +79,7 @@ public class DashboardView {
         boolean esCliente = "Cliente".equalsIgnoreCase(u.categoriaRol);
         boolean esAdmin = "Administrador".equalsIgnoreCase(rol);
 
-        //Perfil Administrador para creación de cuentas de trabajadores
+        // Perfil Administrador para creación de cuentas de trabajadores
         if (esAdmin) {
             agregarSeccion(menu, "ADMINISTRACIÓN");
             Button btnUsuarios = crearBotonMenu("Gestión de Trabajadores", () -> layoutPrincipal.setCenter(new VistaAdminUsuarios().vistaGestionTrabajadores()));
@@ -92,7 +92,7 @@ public class DashboardView {
         VistaProcesoFacturacion vistaFact = new VistaProcesoFacturacion();
         VistaProcesoMorosidad vistaMor = new VistaProcesoMorosidad();
 
-        //Perfil Cliente
+        // Perfil Cliente
         if (esCliente) {
             agregarSeccion(menu, "PORTAL DEL CLIENTE");
             Button btnSol = crearBotonMenu("Solicitar Nuevo Suministro", () -> layoutPrincipal.setCenter(vistaAlta.vistaPresentarSolicitud()));
@@ -106,7 +106,7 @@ public class DashboardView {
             return;
         }
 
-        //Alta de Nuevo Suministro
+        // Alta de Nuevo Suministro
         if (rol.equals("Auxiliar Comercial") || rol.equals("Supervisor de Control Comercial")
                 || rol.equals("Supervisor de Control de Mediciones") || rol.equals("Contratista de instalación")
                 || rol.equals("Técnico Supervisor de Mediciones")) {
@@ -116,9 +116,10 @@ public class DashboardView {
             if (layoutPrincipal.getCenter() == null) layoutPrincipal.setCenter(vistaAlta.vistaBandejaAlta());
         }
 
-        //Lectura, Facturación y Reparto
+        // Lectura, Facturación y Reparto
         if (rol.equals("Asistente de Facturación") || rol.equals("Contratista de Lectura")
-                || rol.equals("Técnico Supervisor de Mediciones") || rol.equals("Supervisor de Control de Mediciones")) {
+                || rol.equals("Técnico Supervisor de Mediciones") || rol.equals("Supervisor de Control de Mediciones")
+                || rol.equals("Analista de Facturación")) {
             agregarSeccion(menu, "LECTURA Y FACTURACIÓN");
             Button btnLectura = crearBotonMenu("Cronograma y Lecturas", () -> layoutPrincipal.setCenter(vistaFact.vistaTomaLectura()));
             menu.getChildren().add(btnLectura);
@@ -127,7 +128,7 @@ public class DashboardView {
 
         if (rol.equals("Analista de Facturación") || rol.equals("Asistente de Facturación")
                 || rol.equals("Contratista de Reparto")) {
-            if (menu.getChildren().stream().noneMatch(n -> n instanceof Label l && l.getText().equals("2. LECTURA Y FACTURACIÓN"))) {
+            if (menu.getChildren().stream().noneMatch(n -> n instanceof Label l && l.getText().equals("LECTURA Y FACTURACIÓN"))) {
                 agregarSeccion(menu, "LECTURA Y FACTURACIÓN");
             }
             Button btnPrefact = crearBotonMenu("Pre-Facturación y Reparto", () -> layoutPrincipal.setCenter(vistaFact.vistaPreFacturacionYReparto()));

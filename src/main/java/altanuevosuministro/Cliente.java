@@ -1,5 +1,6 @@
 package altanuevosuministro;
 
+import aplication.GeneradorCodigo;
 import lecturafacturacionyrepartoderecibos.Recibo;
 import morosidadcorteyreconexion.ConvenioPago;
 import java.time.LocalDate;

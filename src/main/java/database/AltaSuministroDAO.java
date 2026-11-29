@@ -1,5 +1,6 @@
 package database;
 
+import aplication.GeneradorCodigo;
 import altanuevosuministro.*;
 import java.sql.*;
 import java.time.LocalDate;

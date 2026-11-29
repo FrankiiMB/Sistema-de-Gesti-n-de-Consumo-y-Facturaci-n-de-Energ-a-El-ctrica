@@ -6,11 +6,9 @@ import java.util.List;
 
 public class ContextoSistema {
 
-    // Usuario real autenticado desde SQL Server
     private static UsuarioDTO usuarioActual;
 
-    // Pendientes de migrar a sus respectivos DAOs (Procesos 2 y 3)
-    public static final List<String[]> listaLecturasRecibos = new ArrayList<>();
+    // Pendiente de migrar al DAO del Proceso 3
     public static final List<String[]> listaMorosidadCortes = new ArrayList<>();
 
     public static UsuarioDTO getUsuario() {

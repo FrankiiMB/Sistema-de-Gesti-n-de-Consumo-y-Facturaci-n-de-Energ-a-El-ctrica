@@ -1,5 +1,6 @@
 package altanuevosuministro;
 
+import aplication.GeneradorCodigo;
 import lecturafacturacionyrepartoderecibos.LecturaMedidor;
 import java.time.LocalDate;
 

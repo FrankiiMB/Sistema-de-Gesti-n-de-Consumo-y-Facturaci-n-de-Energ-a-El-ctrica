@@ -1,4 +1,4 @@
-package altanuevosuministro;
+package aplication;
 
 import database.ConexionDB;
 import java.sql.Connection;

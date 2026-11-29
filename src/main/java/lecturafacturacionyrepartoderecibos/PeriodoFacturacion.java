@@ -8,64 +8,92 @@ import java.util.List;
 
 public class PeriodoFacturacion {
 
-	private String idPeriodo;
-	private LocalDate fechaInicio;
-	private LocalDate fechaFin;
-	private int diasPeriodo;
-	private EstadoPeriodo estado;
-	private final List<String> rutasGeneradas = new ArrayList<>();
+    private String idPeriodo;
+    private LocalDate fechaInicio;
+    private LocalDate fechaFin;
+    private int diasPeriodo;
+    private EstadoPeriodo estado;
 
-	public PeriodoFacturacion() {
-		this.estado = resolverEstado("ABIERTO", "PROGRAMADO", "EN_CURSO");
-	}
+    private final List<String> rutasGeneradas = new ArrayList<>();
 
-	public PeriodoFacturacion(String idPeriodo, LocalDate fechaInicio, LocalDate fechaFin) {
-		this();
-		this.idPeriodo = idPeriodo;
-		this.fechaInicio = fechaInicio;
-		this.fechaFin = fechaFin;
-		if (fechaInicio != null && fechaFin != null) {
-			this.diasPeriodo = (int) ChronoUnit.DAYS.between(fechaInicio, fechaFin);
-		}
-	}
+    public PeriodoFacturacion() {
+        this.estado = EstadoPeriodo.PROGRAMADO;
+    }
 
-	public void generarRutasYBloques() {
-		rutasGeneradas.clear();
-		rutasGeneradas.add("RUTA-01 | BLOQUE-A (Centro Chimbote)");
-		rutasGeneradas.add("RUTA-02 | BLOQUE-B (Nuevo Chimbote)");
-		rutasGeneradas.add("RUTA-03 | BLOQUE-C (Zona Industrial)");
-		if (estado == null) {
-			estado = resolverEstado("ABIERTO", "PROGRAMADO");
-		}
-	}
+    public PeriodoFacturacion(String idPeriodo, LocalDate fechaInicio, LocalDate fechaFin) {
+        this();
+        this.idPeriodo = idPeriodo;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        actualizarDiasPeriodo();
+    }
 
-	public boolean esPeriodoValidoAproximado30Dias() {
-		if (fechaInicio != null && fechaFin != null) {
-			this.diasPeriodo = (int) ChronoUnit.DAYS.between(fechaInicio, fechaFin);
-		}
-		return this.diasPeriodo >= 27 && this.diasPeriodo <= 33;
-	}
+    public void generarRutasYBloques() {
+        rutasGeneradas.clear();
+        rutasGeneradas.add("RUTA-01 | BLOQUE-A (Centro Chimbote)");
+        rutasGeneradas.add("RUTA-02 | BLOQUE-B (Nuevo Chimbote)");
 
-	private EstadoPeriodo resolverEstado(String... nombres) {
-		EstadoPeriodo[] valores = EstadoPeriodo.values();
-		for (String n : nombres) {
-			for (EstadoPeriodo v : valores) {
-				if (v.name().equalsIgnoreCase(n)) return v;
-			}
-		}
-		return valores.length > 0 ? valores[0] : null;
-	}
+        if (estado == null) {
+            estado = EstadoPeriodo.PROGRAMADO;
+        }
+    }
 
-	// Getters y Setters
-	public String getIdPeriodo() { return idPeriodo; }
-	public void setIdPeriodo(String idPeriodo) { this.idPeriodo = idPeriodo; }
-	public LocalDate getFechaInicio() { return fechaInicio; }
-	public void setFechaInicio(LocalDate fechaInicio) { this.fechaInicio = fechaInicio; }
-	public LocalDate getFechaFin() { return fechaFin; }
-	public void setFechaFin(LocalDate fechaFin) { this.fechaFin = fechaFin; }
-	public int getDiasPeriodo() { return diasPeriodo; }
-	public void setDiasPeriodo(int diasPeriodo) { this.diasPeriodo = diasPeriodo; }
-	public EstadoPeriodo getEstado() { return estado; }
-	public void setEstado(EstadoPeriodo estado) { this.estado = estado; }
-	public List<String> getRutasGeneradas() { return Collections.unmodifiableList(rutasGeneradas); }
+    private void actualizarDiasPeriodo() {
+        if (fechaInicio == null || fechaFin == null || !fechaFin.isAfter(fechaInicio)) {
+            diasPeriodo = 0;
+            return;
+        }
+        diasPeriodo = (int) ChronoUnit.DAYS.between(fechaInicio, fechaFin);
+    }
+
+    public boolean esPeriodoValidoAproximado30Dias() {
+        actualizarDiasPeriodo();
+        return diasPeriodo >= 27 && diasPeriodo <= 33;
+    }
+
+    public String getIdPeriodo() {
+        return idPeriodo;
+    }
+
+    public void setIdPeriodo(String idPeriodo) {
+        this.idPeriodo = idPeriodo;
+    }
+
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public void setFechaInicio(LocalDate fechaInicio) {
+        this.fechaInicio = fechaInicio;
+        actualizarDiasPeriodo();
+    }
+
+    public LocalDate getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(LocalDate fechaFin) {
+        this.fechaFin = fechaFin;
+        actualizarDiasPeriodo();
+    }
+
+    public int getDiasPeriodo() {
+        return diasPeriodo;
+    }
+
+    public void setDiasPeriodo(int diasPeriodo) {
+        this.diasPeriodo = diasPeriodo;
+    }
+
+    public EstadoPeriodo getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoPeriodo estado) {
+        this.estado = estado;
+    }
+
+    public List<String> getRutasGeneradas() {
+        return Collections.unmodifiableList(rutasGeneradas);
+    }
 }

@@ -7,27 +7,21 @@ import java.sql.SQLException;
 public class ConexionDB {
 
     private static ConexionDB instancia;
-    private Connection conexion;
     private final String url =
         "jdbc:sqlserver://192.168.18.27:1433;databaseName=EnergiaElectricaDB;encrypt=true;trustServerCertificate=true;"
         + "user=sa; password=404110602;";
-
-    private ConexionDB() throws SQLException {
-        try {
-            conexion = DriverManager.getConnection(url);
-        } catch (SQLException e) {
-            throw e;
-        }
+    
+    private ConexionDB() {
     }
 
-    public static ConexionDB getInstancia() throws SQLException {
-        if (instancia == null || instancia.getConexion() == null || instancia.getConexion().isClosed()) {
+    public static ConexionDB getInstancia() {
+        if (instancia == null) {
             instancia = new ConexionDB();
         }
         return instancia;
     }
 
-    public Connection getConexion() {
-        return conexion;
+    public Connection getConexion() throws SQLException {
+        return DriverManager.getConnection(url);
     }
 }
