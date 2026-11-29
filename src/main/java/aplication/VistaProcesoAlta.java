@@ -24,9 +24,7 @@ public class VistaProcesoAlta {
 
     private final AltaSuministroDAO altaDAO = new AltaSuministroDAO();
 
-    // =========================================================================
-    // VISTA 1A: Presentar Solicitud de Nuevo Suministro (HU-01)
-    // =========================================================================
+    //Presentar Solicitud de Nuevo Suministro
     public Parent vistaPresentarSolicitud() {
         VBox root = new VBox(12);
         root.setPadding(new Insets(20, 30, 20, 30));
@@ -34,7 +32,7 @@ public class VistaProcesoAlta {
         Label lblTitulo = new Label("Presentar solicitud de nuevo suministro");
         lblTitulo.setFont(Font.font("System", FontWeight.BOLD, 18));
 
-        Label lblSub = new Label("El propietario o inquilino con carta poder presenta su solicitud y marca los documentos adjuntos (RN-01 / RN-02).");
+        Label lblSub = new Label("Complete los datos del solicitante, la ubicación del predio y marque los documentos adjuntos.");
 
         TitledPane panelDatos = new TitledPane();
         panelDatos.setText("Datos del solicitante, predio y documentos");
@@ -144,7 +142,7 @@ public class VistaProcesoAlta {
             cliente.setCartaPoderLegalizada(chkPoder.isSelected());
             cliente.setContratoArrendamientoLegalizado(chkArrend.isSelected());
 
-            String codPredio = "PRED-" + (int) (Math.random() * 90000 + 10000);
+            String codPredio = GeneradorCodigo.generarSiguiente("predios", "codigo_predio", "PRED", 4);
             Predio predio = new Predio(codPredio, txtDireccion.getText().trim(), false, false);
 
             List<Documento> docs = new ArrayList<>();
@@ -165,7 +163,7 @@ public class VistaProcesoAlta {
                         "Solicitud " + solicitud.getIdSolicitud() + " registrada.\n\nSolicitud enviada a: Auxiliar Comercial");
                 btnLimpiar.fire();
             } catch (SQLException ex) {
-                mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", "No se pudo guardar la solicitud: " + ex.getMessage());
+                mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", "No se pudo guardar la solicitud: " + ex.getMessage());
             }
         });
 
@@ -174,9 +172,7 @@ public class VistaProcesoAlta {
         return root;
     }
 
-    // =========================================================================
-    // VISTA 1B: Bandeja de Alta de Nuevo Suministro (HU-01 a HU-07)
-    // =========================================================================
+    //Bandeja de Alta de Nuevo Suministro
     public Parent vistaBandejaAlta() {
         UsuarioDTO u = ContextoSistema.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
@@ -215,7 +211,7 @@ public class VistaProcesoAlta {
         colEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().solicitud.getEstado().name()));
 
         TableColumn<SolicitudFila, String> colEtapa = new TableColumn<>("Etapa / Observación");
-        colEtapa.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().solicitud.getDetalleEtapa()));
+        colEtapa.setCellValueFactory(d -> new SimpleStringProperty(limpiarEtiquetaEtapa(d.getValue().solicitud.getDetalleEtapa())));
 
         tabla.getColumns().addAll(colCod, colSol, colDoc, colCond, colPredio, colEstado, colEtapa);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -234,9 +230,7 @@ public class VistaProcesoAlta {
             return row;
         });
 
-        // =====================================================================
-        // PANEL DE DETALLE CON ESTILO NATIVO JAVAFX (Oculto sin selección)
-        // =====================================================================
+
         TitledPane panelDetalle = new TitledPane();
         panelDetalle.setText("Resumen de Inspección");
         panelDetalle.setCollapsible(false);
@@ -280,7 +274,7 @@ public class VistaProcesoAlta {
         FlowPane acciones = new FlowPane(10, 8);
 
         Button btnSubsanar = new Button("Subsanar Documentos Observados");
-        Button btnValidar = new Button("1. Validar Docs y Predio");
+        Button btnValidar = new Button("Validar Documentos y Predio");
         Button btnObservarManual = new Button("Observar Expediente");
         ComboBox<String> cmbTarifa = new ComboBox<>(FXCollections.observableArrayList("BT5B Residencial", "BT5B Comercial"));
         cmbTarifa.setValue("BT5B Residencial");
@@ -289,14 +283,14 @@ public class VistaProcesoAlta {
         TextField txtPropietarioLegal = new TextField();
         txtPropietarioLegal.setPrefWidth(175);
         txtPropietarioLegal.setPromptText("Propietario (si es inquilino)");
-        Button btnContrato = new Button("3. Firmar Contrato y Cobrar");
+        Button btnContrato = new Button("Firmar Contrato y Cobrar");
 
-        Button btnFactOk = new Button("2A. Aprobar Factibilidad");
-        Button btnFactNo = new Button("2B. Rechazar Factibilidad");
-        Button btnProgInst = new Button("4A. Programar Instalación Medidor");
-        Button btnEjecInst = new Button("4B. Instalar Acometida/Medidor y Enviar Acta");
-        Button btnHabilitar = new Button("4C. Inspeccionar Conforme y Habilitar");
-        Button btnNoConforme = new Button("4C. Observar Obra (Reprogramar)");
+        Button btnFactOk = new Button("Aprobar Factibilidad");
+        Button btnFactNo = new Button("Rechazar Factibilidad");
+        Button btnProgInst = new Button("Programar Instalación de Medidor");
+        Button btnEjecInst = new Button("Instalar Acometida/Medidor y Enviar Acta");
+        Button btnHabilitar = new Button("Inspeccionar Conforme y Habilitar");
+        Button btnNoConforme = new Button("Observar Obra (Reprogramar)");
 
         Runnable actualizarEstadoControles = () -> {
             SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();
@@ -403,10 +397,10 @@ public class VistaProcesoAlta {
             panelDetalle.setManaged(true);
 
             // Reglas de habilitación exacta por etapa
+            String etapaLimpia = limpiarEtiquetaEtapa(etapa);
             boolean sinSuministroAsignado = cli.getCodigoSuministro() == null || cli.getCodigoSuministro().isBlank();
-            boolean enRevisionAuxiliar = est == EstadoSolicitud.PENDIENTE
-                    && (etapa.startsWith("1.") || etapa.startsWith("1B."));
-            boolean enFactibilidad = est == EstadoSolicitud.PENDIENTE && etapa.startsWith("2.");
+            boolean enFactibilidad = est == EstadoSolicitud.PENDIENTE && etapaLimpia.startsWith("Expediente conforme");
+            boolean enRevisionAuxiliar = est == EstadoSolicitud.PENDIENTE && !enFactibilidad;
             boolean listoParaContrato = est == EstadoSolicitud.APROBADA && fila.idContrato == null;
             boolean listoParaProgramar = est == EstadoSolicitud.APROBADA && fila.idContrato != null
                     && (fila.idOrdenInstalacion == null || "NO_CONFORME".equals(fila.estadoInstalacion));
@@ -450,26 +444,94 @@ public class VistaProcesoAlta {
             btnSubsanar.setOnAction(e -> {
                 SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();
                 if (fila == null) return;
+
                 SolicitudSuministro sel = fila.solicitud;
                 Cliente c = sel.getCliente();
-                List<Documento> corregidos = new ArrayList<>();
-                corregidos.add(new Documento(c.getTipoDocumento(), "PRESENTADO", c.getNumeroDocumentoIdentidad()));
-                corregidos.add(new Documento(TipoDocumento.CARTA_SOLICITUD, "PRESENTADO", "carta_subsanada.pdf"));
-                corregidos.add(new Documento(TipoDocumento.TITULO_PROPIEDAD, "PRESENTADO", "titulo_subsanado.pdf"));
-                corregidos.add(new Documento(TipoDocumento.CROQUIS, "PRESENTADO", "croquis_subsanado.pdf"));
+
+                Dialog<ButtonType> dialog = new Dialog<>();
+                dialog.setTitle("Subsanar documentos observados");
+                dialog.setHeaderText(limpiarEtiquetaEtapa(sel.getDetalleEtapa()));
+
+                DatePicker vigencia = new DatePicker();
+                vigencia.setEditable(false);
+
+                VBox contenido = new VBox(8,
+                        new Label("Vigencia del documento de identidad:"),
+                        vigencia,
+                        new Label("Marque los documentos que presenta nuevamente:"));
+
+                List<TipoDocumento> tipos = new ArrayList<>(List.of(
+                        TipoDocumento.CARTA_SOLICITUD,
+                        TipoDocumento.TITULO_PROPIEDAD,
+                        TipoDocumento.CROQUIS));
+
                 if (c.getTipoCliente() == CondicionCliente.INQUILINO) {
-                    corregidos.add(new Documento(TipoDocumento.CARTA_PODER, "PRESENTADO", "poder_subsanado.pdf"));
-                    corregidos.add(new Documento(TipoDocumento.CONTRATO_ARRENDAMIENTO, "PRESENTADO", "arrend_subsanado.pdf"));
+                    tipos.add(TipoDocumento.CARTA_PODER);
+                    tipos.add(TipoDocumento.CONTRATO_ARRENDAMIENTO);
                 }
+
+                List<CheckBox> opciones = new ArrayList<>();
+                for (TipoDocumento tipo : tipos) {
+                    boolean presentado = sel.getExpediente().getDocumentos().stream()
+                            .anyMatch(d -> d.getTipo() == tipo && d.validar());
+
+                    CheckBox opcion = new CheckBox(formatearNombreDocumento(tipo));
+                    opcion.setSelected(presentado);
+                    opcion.setDisable(presentado);
+
+                    opciones.add(opcion);
+                    contenido.getChildren().add(opcion);
+                }
+
+                dialog.getDialogPane().setContent(contenido);
+                dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+                if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+                if (vigencia.getValue() == null
+                        || vigencia.getValue().isBefore(LocalDate.now())
+                        || !c.validarDocumento()
+                        || opciones.stream().anyMatch(op -> !op.isSelected())) {
+                    mostrarMensaje(Alert.AlertType.WARNING,
+                            "Subsanación incompleta",
+                            "Indique una fecha vigente y confirme todos los documentos obligatorios.");
+                    return;
+                }
+
+                List<Documento> corregidos = new ArrayList<>();
+                corregidos.add(new Documento(
+                        c.getTipoDocumento(),
+                        "PRESENTADO",
+                        c.getNumeroDocumentoIdentidad()));
+
+                for (int i = 0; i < tipos.size(); i++) {
+                    TipoDocumento tipo = tipos.get(i);
+                    Documento documento = sel.getExpediente().getDocumentos().stream()
+                            .filter(d -> d.getTipo() == tipo && d.validar())
+                            .findFirst()
+                            .orElse(null);
+
+                    if (documento != null) {
+                        corregidos.add(documento);
+                    } else if (opciones.get(i).isSelected()) {
+                        corregidos.add(new Documento(
+                                tipo,
+                                "PRESENTADO",
+                                tipo.name().toLowerCase() + "_subsanado.pdf"));
+                    }
+                }
+
                 try {
-                    altaDAO.subsanarDocumentos(sel, corregidos);
+                    altaDAO.subsanarDocumentos(sel, corregidos, vigencia.getValue());
                     recargarTabla.run();
-                    mostrarMensaje(Alert.AlertType.INFORMATION, "Subsanación enviada",
+                    mostrarMensaje(Alert.AlertType.INFORMATION,
+                            "Subsanación enviada",
                             "Documentos corregidos registrados.\n\nSolicitud enviada a: Auxiliar Comercial");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
+
             acciones.getChildren().add(btnSubsanar);
         }
 
@@ -491,38 +553,38 @@ public class VistaProcesoAlta {
 
                     if (!docIdentidadValido) {
                         altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                                EstadoSolicitud.OBSERVADA, "OBSERVADA (RN-01): DNI/RUC inválido o vencido.", null, false);
+                                EstadoSolicitud.OBSERVADA, "OBSERVADA: DNI/RUC inválido o vencido.", null, false);
                         recargarTabla.run();
-                        mostrarMensaje(Alert.AlertType.WARNING, "Solicitud observada (RN-01)",
+                        mostrarMensaje(Alert.AlertType.WARNING, "Solicitud observada",
                                 "Documento de identidad inválido o vencido.\n\nSolicitud devuelta a: Cliente / Titular del suministro");
                         return;
                     }
 
                     if (!auxiliar.verificarDocumentacionRequisitos(exp, cli.getTipoCliente())) {
                         altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                                EstadoSolicitud.OBSERVADA, "OBSERVADA (RN-02/03): Faltan requisitos de " + cli.getTipoCliente(), null, false);
+                                EstadoSolicitud.OBSERVADA, "OBSERVADA: Faltan requisitos obligatorios de " + cli.getTipoCliente(), null, false);
                         recargarTabla.run();
-                        mostrarMensaje(Alert.AlertType.WARNING, "Solicitud observada (RN-02 / RN-03)",
+                        mostrarMensaje(Alert.AlertType.WARNING, "Solicitud observada",
                                 "Faltan documentos obligatorios para " + cli.getTipoCliente() + ".\n\nSolicitud devuelta a: Cliente / Titular del suministro");
                         return;
                     }
 
                     if (!auxiliar.verificarPredio(sel.getPredio())) {
                         altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                                EstadoSolicitud.RECHAZADA, "RECHAZADA (RN-04): Predio con deuda pendiente o suministro activo.", null, true);
+                                EstadoSolicitud.RECHAZADA, "RECHAZADA: Predio con deuda pendiente o suministro activo.", null, true);
                         recargarTabla.run();
-                        mostrarMensaje(Alert.AlertType.ERROR, "Solicitud rechazada (RN-04)",
+                        mostrarMensaje(Alert.AlertType.ERROR, "Solicitud rechazada",
                                 "Predio con deuda pendiente o suministro activo.\n\nNotificación enviada a: Cliente / Titular del suministro");
                         return;
                     }
 
                     altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                            EstadoSolicitud.PENDIENTE, "2. Expediente conforme - Derivado a Factibilidad Técnica", null, true);
+                            EstadoSolicitud.PENDIENTE, "Expediente conforme - Derivado a Factibilidad Técnica", null, true);
                     recargarTabla.run();
                     mostrarMensaje(Alert.AlertType.INFORMATION, "Expediente conforme",
                             "Documentación y predio validados.\n\nSolicitud enviada a: Supervisor de Control Comercial");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
 
@@ -545,7 +607,7 @@ public class VistaProcesoAlta {
                         mostrarMensaje(Alert.AlertType.WARNING, "Subsanación solicitada",
                                 "Observación registrada.\n\nSolicitud devuelta a: Cliente / Titular del suministro");
                     } catch (SQLException ex) {
-                        mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                        mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                     }
                 }
             });
@@ -560,18 +622,18 @@ public class VistaProcesoAlta {
                     String tarifa = cmbTarifa.getValue();
 
                     if (tarifa.contains("Residencial") && (potencia <= 0 || potencia > 10.0)) {
-                        mostrarMensaje(Alert.AlertType.WARNING, "HU-05", "BT5B Residencial admite hasta 10 kW.");
+                        mostrarMensaje(Alert.AlertType.WARNING, "Potencia fuera de rango", "La tarifa BT5B Residencial admite hasta 10 kW.");
                         return;
                     }
                     if (potencia <= 0 || potencia > 50.0) {
-                        mostrarMensaje(Alert.AlertType.WARNING, "HU-05", "Potencia inválida (0.1 a 50 kW).");
+                        mostrarMensaje(Alert.AlertType.WARNING, "Potencia fuera de rango", "La potencia debe estar entre 0.1 y 50 kW.");
                         return;
                     }
 
                     String titularInquilino = null;
                     if (sel.getCliente().getTipoCliente() == CondicionCliente.INQUILINO) {
                         if (txtPropietarioLegal.getText().isBlank()) {
-                            mostrarMensaje(Alert.AlertType.WARNING, "HU-05", "Ingrese el nombre del Propietario legal como titular.");
+                            mostrarMensaje(Alert.AlertType.WARNING, "Dato obligatorio", "Ingrese el nombre del propietario legal como titular.");
                             return;
                         }
                         titularInquilino = txtPropietarioLegal.getText().trim();
@@ -583,15 +645,15 @@ public class VistaProcesoAlta {
                     if (contrato.validarPotenciaTarifa() && auxiliar.cobrarPresupuesto(presupuesto)) {
                         auxiliar.firmarContrato(contrato);
                         altaDAO.registrarContrato(sel, fila.idCliente, contrato, titularInquilino,
-                                "3. Contrato firmado y presupuesto cobrado (" + tarifa + " - " + potencia + " kW)");
+                                "Contrato firmado y presupuesto cobrado (" + tarifa + " - " + potencia + " kW)");
                         recargarTabla.run();
                         mostrarMensaje(Alert.AlertType.INFORMATION, "Contratación completada",
                                 "Contrato " + contrato.getIdContrato() + " firmado y presupuesto cobrado.\n\nTarea enviada a: Supervisor de Control de Mediciones");
                     }
                 } catch (NumberFormatException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Formato inválido", "Potencia numérica inválida.");
+                    mostrarMensaje(Alert.AlertType.ERROR, "Formato inválido", "Ingrese una potencia numérica válida.");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
 
@@ -609,13 +671,13 @@ public class VistaProcesoAlta {
                 try {
                     supComercial.registrarResultadoFactibilidad(sel, 1);
                     altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                            EstadoSolicitud.APROBADA, "2A. Factibilidad APROBADA (" + LocalDate.now() + ") - Listo para contratación",
+                            EstadoSolicitud.APROBADA, "Factibilidad APROBADA (" + LocalDate.now() + ") - Listo para contratación",
                             true, true);
                     recargarTabla.run();
                     mostrarMensaje(Alert.AlertType.INFORMATION, "Factibilidad aprobada",
                             "Factibilidad técnica aprobada.\n\nSolicitud enviada a: Auxiliar Comercial");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
 
@@ -626,13 +688,13 @@ public class VistaProcesoAlta {
                 try {
                     supComercial.registrarResultadoFactibilidad(sel, 0);
                     altaDAO.actualizarEstadoYFactibilidad(sel.getIdSolicitud(), sel.getPredio().getCodigoPredio(),
-                            EstadoSolicitud.RECHAZADA, "2B. NO VIABLE (" + LocalDate.now() + "): Sin red eléctrica disponible.",
+                            EstadoSolicitud.RECHAZADA, "NO VIABLE (" + LocalDate.now() + "): Sin red eléctrica disponible.",
                             false, true);
                     recargarTabla.run();
-                    mostrarMensaje(Alert.AlertType.ERROR, "Solicitud No Viable (RN-05)",
+                    mostrarMensaje(Alert.AlertType.ERROR, "Solicitud No Viable",
                             "Factibilidad técnica rechazada.\n\nNotificación enviada a: Cliente / Titular del suministro");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
 
@@ -646,12 +708,12 @@ public class VistaProcesoAlta {
                 if (fila == null) return;
                 try {
                     altaDAO.programarOrdenInstalacion(fila.solicitud.getIdSolicitud(),
-                            "4A. Instalación PROGRAMADA - Orden enviada al contratista");
+                            "Instalación PROGRAMADA - Orden enviada al contratista");
                     recargarTabla.run();
                     mostrarMensaje(Alert.AlertType.INFORMATION, "Instalación programada",
                             "Orden de instalación generada.\n\nTarea enviada a: Contratista de instalación");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
             acciones.getChildren().add(btnProgInst);
@@ -668,12 +730,12 @@ public class VistaProcesoAlta {
                     OrdenInstalacion orden = new OrdenInstalacion(fila.solicitud, contratista);
                     ActaInstalacion acta = contratista.ejecutarInstalacionAcometidaMedidor(orden);
                     altaDAO.registrarActaInstalacion(fila.solicitud.getIdSolicitud(), fila.idOrdenInstalacion, acta,
-                            "4B. Obra EJECUTADA - Acta " + acta.getIdActa() + " (" + acta.getNumeroMedidorInstalado() + ")");
+                            "Obra EJECUTADA - Acta " + acta.getIdActa() + " (" + acta.getNumeroMedidorInstalado() + ")");
                     recargarTabla.run();
                     mostrarMensaje(Alert.AlertType.INFORMATION, "Acta de instalación enviada",
                             "Acta " + acta.getIdActa() + " (Medidor " + acta.getNumeroMedidorInstalado() + ") registrada.\n\nTarea enviada a: Técnico Supervisor de Mediciones");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
             acciones.getChildren().add(btnEjecInst);
@@ -707,12 +769,12 @@ public class VistaProcesoAlta {
                 if (fila == null) return;
                 try {
                     altaDAO.registrarInspeccionNoConforme(fila.solicitud.getIdSolicitud(), fila.idOrdenInstalacion,
-                            "NO CONFORME (RN-06): Se exige reprogramar instalación (Paso 4A)");
+                            "NO CONFORME: Se requiere reprogramar instalación");
                     recargarTabla.run();
-                    mostrarMensaje(Alert.AlertType.WARNING, "Obra No Conforme (RN-06)",
+                    mostrarMensaje(Alert.AlertType.WARNING, "Obra No Conforme",
                             "Inspección rechazada; se requiere reprogramar la obra.\n\nTarea devuelta a: Supervisor de Control de Mediciones");
                 } catch (SQLException ex) {
-                    mostrarMensaje(Alert.AlertType.ERROR, "Error SQL Server", ex.getMessage());
+                    mostrarMensaje(Alert.AlertType.ERROR, "Error de base de datos", ex.getMessage());
                 }
             });
 
@@ -724,6 +786,14 @@ public class VistaProcesoAlta {
             root.getChildren().add(acciones);
         }
         return root;
+    }
+
+    private String limpiarEtiquetaEtapa(String detalle) {
+        if (detalle == null) return "";
+        return detalle
+                .replaceFirst("^\\d+[A-Z]?\\.\\s*", "")
+                .replaceAll("\\s*\\((?:RN|HU)-[0-9/]+\\)", "")
+                .trim();
     }
 
     private String formatearNombreDocumento(TipoDocumento tipo) {

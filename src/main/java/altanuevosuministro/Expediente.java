@@ -24,19 +24,23 @@ public class Expediente implements IValidable {
                 .anyMatch(d -> d.getTipo() == tipoBuscado && d.validar());
     }
 
-    // Regla RN-02: Validación según Propietario o Inquilino
     public boolean validar(CondicionCliente condicion) {
-        boolean basicos = contieneTipoValido(TipoDocumento.CARTA_SOLICITUD)
-                       && contieneTipoValido(TipoDocumento.TITULO_PROPIEDAD)
-                       && contieneTipoValido(TipoDocumento.CROQUIS);
+        if (condicion == null) {
+            this.completo = false;
+            return false;
+        }
+
+        List<TipoDocumento> requeridos = new ArrayList<>();
+        requeridos.add(TipoDocumento.CARTA_SOLICITUD);
+        requeridos.add(TipoDocumento.TITULO_PROPIEDAD);
+        requeridos.add(TipoDocumento.CROQUIS);
 
         if (condicion == CondicionCliente.INQUILINO) {
-            this.completo = basicos
-                    && contieneTipoValido(TipoDocumento.CARTA_PODER)
-                    && contieneTipoValido(TipoDocumento.CONTRATO_ARRENDAMIENTO);
-        } else {
-            this.completo = basicos;
+            requeridos.add(TipoDocumento.CARTA_PODER);
+            requeridos.add(TipoDocumento.CONTRATO_ARRENDAMIENTO);
         }
+
+        this.completo = requeridos.stream().allMatch(this::contieneTipoValido);
         return this.completo;
     }
 
@@ -45,7 +49,15 @@ public class Expediente implements IValidable {
         return validar(CondicionCliente.PROPIETARIO);
     }
 
-    public String getIdExpediente() { return idExpediente; }
-    public boolean isCompleto() { return completo; }
-    public List<Documento> getDocumentos() { return documentos; }
+    public String getIdExpediente() {
+        return idExpediente;
+    }
+
+    public boolean isCompleto() {
+        return completo;
+    }
+
+    public List<Documento> getDocumentos() {
+        return new ArrayList<>(documentos);
+    }
 }

@@ -9,7 +9,7 @@ public class ConexionDB {
     private static ConexionDB instancia;
     private Connection conexion;
     private final String url =
-        "jdbc:sqlserver://localhost:1433;databaseName=EnergiaElectricaDB;encrypt=true;trustServerCertificate=true;"
+        "jdbc:sqlserver://192.168.18.27:1433;databaseName=EnergiaElectricaDB;encrypt=true;trustServerCertificate=true;"
         + "user=sa; password=404110602;";
 
     private ConexionDB() throws SQLException {

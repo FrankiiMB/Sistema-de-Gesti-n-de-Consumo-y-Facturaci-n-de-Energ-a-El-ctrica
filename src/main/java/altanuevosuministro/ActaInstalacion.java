@@ -11,7 +11,7 @@ public class ActaInstalacion {
     private String observaciones;
 
     public ActaInstalacion(String idActa, String numeroMedidorInstalado, LocalDate fechaInstalacion,
-                           boolean esConforme, String observaciones) {
+            boolean esConforme, String observaciones) {
         this.idActa = idActa;
         this.numeroMedidorInstalado = numeroMedidorInstalado;
         this.fechaInstalacion = fechaInstalacion;
@@ -23,7 +23,15 @@ public class ActaInstalacion {
         System.out.println("Acta emitida: " + idActa + " | Medidor: " + numeroMedidorInstalado);
     }
 
-    public String getIdActa() { return idActa; }
-    public String getNumeroMedidorInstalado() { return numeroMedidorInstalado; }
-    public boolean isEsConforme() { return esConforme; }
+    public String getIdActa() {
+        return idActa;
+    }
+
+    public String getNumeroMedidorInstalado() {
+        return numeroMedidorInstalado;
+    }
+
+    public boolean isEsConforme() {
+        return esConforme;
+    }
 }

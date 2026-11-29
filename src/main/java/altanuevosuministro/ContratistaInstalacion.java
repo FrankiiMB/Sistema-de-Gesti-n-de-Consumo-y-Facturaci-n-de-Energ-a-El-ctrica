@@ -20,18 +20,33 @@ public class ContratistaInstalacion extends Trabajador {
         if (orden != null) {
             orden.setEstadoInstalacion(EstadoInstalacion.EJECUTADA);
         }
-        String numMedidor = "MED-" + (int)(Math.random() * 90000 + 10000);
-        ActaInstalacion acta = new ActaInstalacion("ACT-" + (int)(Math.random() * 900 + 100),
-                numMedidor, LocalDate.now(), true, "Instalación de acometida y medidor ejecutada.");
+
+        String numMedidor = GeneradorCodigo.generarSiguiente(
+                "actas_instalacion", "numero_medidor_instalado", "MED", 6);
+        String idActa = GeneradorCodigo.generarSiguiente(
+                "actas_instalacion", "id_acta", "ACT", 4);
+
+        ActaInstalacion acta = new ActaInstalacion(
+                idActa,
+                numMedidor,
+                LocalDate.now(),
+                true,
+                "Instalación de acometida y medidor ejecutada."
+        );
+
         acta.emitirActa();
         return acta;
     }
 
     public void enviarActaConformidad(ActaInstalacion acta) {
-        if (acta != null) acta.emitirActa();
+        if (acta != null) {
+            acta.emitirActa();
+        }
     }
 
-    public String getEmpresaContratista() { return empresaContratista; }
+    public String getEmpresaContratista() {
+        return empresaContratista;
+    }
 
     @Override
     public String toString() {

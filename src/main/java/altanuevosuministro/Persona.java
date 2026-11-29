@@ -46,11 +46,11 @@ public abstract class Persona {
         if (tipoDocumento == TipoDocumento.RUC) {
             return numeroDocumentoIdentidad.matches("\\d{11}");
         }
-        return numeroDocumentoIdentidad.length() >= 8;
+        return false;
     }
 
     public String getNombreCompleto() {
-        return (nombres != null ? nombres : "") + " " + (apellidos != null ? apellidos : "");
+        return ((nombres != null ? nombres : "") + " " + (apellidos != null ? apellidos : "")).trim();
     }
 
     // Getters y Setters

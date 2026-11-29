@@ -191,10 +191,41 @@ public class AltaSuministroDAO {
     }
 
     // 3. Subsanar documentos observados (Cliente)
-    public void subsanarDocumentos(SolicitudSuministro sol, List<Documento> nuevosDocs) throws SQLException {
+    public void subsanarDocumentos(SolicitudSuministro sol,
+                                   List<Documento> nuevosDocs, LocalDate vigencia) throws SQLException {
+        if (sol == null || nuevosDocs == null
+                || vigencia == null
+                || vigencia.isBefore(LocalDate.now())
+                || !sol.getCliente().validarDocumento()) {
+            throw new SQLException("Documento de identidad inválido o vencido.");
+        }
+
+        Expediente comprobacion = new Expediente(sol.getExpediente().getIdExpediente());
+        nuevosDocs.forEach(comprobacion::agregarDocumento);
+
+        boolean identidadValida = nuevosDocs.stream()
+                .anyMatch(doc -> doc != null
+                        && doc.getTipo() == sol.getCliente().getTipoDocumento()
+                        && doc.validar());
+
+        if (!identidadValida || !comprobacion.validar(sol.getCliente().getTipoCliente())) {
+            throw new SQLException("Faltan documentos obligatorios válidos.");
+        }
+
         try (Connection con = ConexionDB.getInstancia().getConexion()) {
             con.setAutoCommit(false);
             try {
+                String sqlEstado = "UPDATE solicitudes_suministro "
+                        + "SET estado = 'PENDIENTE', detalle_etapa = ? "
+                        + "WHERE id_solicitud = ? AND estado = 'OBSERVADA'";
+                try (PreparedStatement psEstado = con.prepareStatement(sqlEstado)) {
+                    psEstado.setString(1, "1B. Documentos subsanados - Pendiente nueva revisión");
+                    psEstado.setString(2, sol.getIdSolicitud());
+                    if (psEstado.executeUpdate() != 1) {
+                        throw new SQLException("La solicitud no está observada.");
+                    }
+                }
+
                 String idExp = sol.getExpediente().getIdExpediente();
                 try (PreparedStatement psDel = con.prepareStatement("DELETE FROM documentos WHERE id_expediente = ?")) {
                     psDel.setString(1, idExp);
@@ -213,8 +244,6 @@ public class AltaSuministroDAO {
                     psIns.executeBatch();
                 }
 
-                actualizarEstadoSolicitud(con, sol.getIdSolicitud(), EstadoSolicitud.PENDIENTE.name(),
-                        "1B. Documentos subsanados - Pendiente nueva revisión");
                 con.commit();
             } catch (SQLException ex) {
                 con.rollback();
@@ -310,7 +339,8 @@ public class AltaSuministroDAO {
                     psDelOrd.executeUpdate();
                 }
 
-                String idOrden = "ORD-" + (int) (Math.random() * 90000 + 10000);
+                String idOrden = GeneradorCodigo.generarSiguiente(
+                        "ordenes_instalacion", "id_orden_instalacion", "ORD", 4);
                 String sqlOrd = """
                         INSERT INTO ordenes_instalacion (id_orden_instalacion, id_solicitud, codigo_contratista, estado_instalacion)
                         VALUES (?, ?, ?, 'PROGRAMADA')
@@ -387,22 +417,21 @@ public class AltaSuministroDAO {
     // 8B. Inspección CONFORME y Habilitación de Medidor + Suministro + Cliente (RN-07 / HU-07)
     public String habilitarSuministroEnBD(SolicitudSuministro sol, int idCliente, String idOrden,
                                           String numeroMedidor, double lecturaInicial, String detalleEtapa) throws SQLException {
-        String numSuministro = "SUM-" + (int) (Math.random() * 900000 + 100000);
+        String numSuministro = GeneradorCodigo.generarSiguiente(
+                "suministros", "numero_suministro", "SUM", 6);
         String medidorFinal = (numeroMedidor != null && !numeroMedidor.isBlank())
                 ? numeroMedidor.trim()
-                : "MED-" + (int) (Math.random() * 900000 + 100000);
+                : GeneradorCodigo.generarSiguiente("medidores", "numero_medidor", "MED", 6);
 
         try (Connection con = ConexionDB.getInstancia().getConexion()) {
             con.setAutoCommit(false);
             try {
-                // 1. Marcar orden de instalación como CONFORME
                 try (PreparedStatement psOrd = con.prepareStatement(
                         "UPDATE ordenes_instalacion SET estado_instalacion = 'CONFORME' WHERE id_orden_instalacion = ?")) {
                     psOrd.setString(1, idOrden);
                     psOrd.executeUpdate();
                 }
 
-                // 2. Insertar Medidor si no existe aún
                 String sqlMed = """
                         IF NOT EXISTS (SELECT 1 FROM medidores WHERE numero_medidor = ?)
                         INSERT INTO medidores (numero_medidor, marca, lectura_inicial, estado, factor_medidor, lectura_anterior, lectura_actual)
@@ -417,7 +446,6 @@ public class AltaSuministroDAO {
                     psMed.executeUpdate();
                 }
 
-                // 3. Obtener opción tarifaria del contrato
                 String tarifa = "BT5B Residencial";
                 try (PreparedStatement psTar = con.prepareStatement(
                         "SELECT opcion_tarifaria FROM contratos WHERE id_solicitud = ?")) {
@@ -427,7 +455,6 @@ public class AltaSuministroDAO {
                     }
                 }
 
-                // 4. Insertar Suministro activo
                 String sqlSum = """
                         INSERT INTO suministros (numero_suministro, id_cliente_titular, codigo_predio, numero_medidor, opcion_tarifaria, fecha_inicio_contrato, estado_suministro, acumulado_deuda_vencida)
                         VALUES (?, ?, ?, ?, ?, ?, 'ACTIVO', 0)
@@ -442,14 +469,12 @@ public class AltaSuministroDAO {
                     psSum.executeUpdate();
                 }
 
-                // 5. Actualizar Predio -> tiene_suministro_activo = 1
                 try (PreparedStatement psPre = con.prepareStatement(
                         "UPDATE predios SET tiene_suministro_activo = 1 WHERE codigo_predio = ?")) {
                     psPre.setString(1, sol.getPredio().getCodigoPredio());
                     psPre.executeUpdate();
                 }
 
-                // 6. Actualizar Cliente -> asignar codigo_suministro y estado ACTIVO
                 try (PreparedStatement psCli = con.prepareStatement(
                         "UPDATE clientes SET codigo_suministro = ?, estado_servicio = 'ACTIVO' WHERE id_persona = ?")) {
                     psCli.setString(1, numSuministro);
@@ -457,7 +482,6 @@ public class AltaSuministroDAO {
                     psCli.executeUpdate();
                 }
 
-                // 7. Finalizar Solicitud
                 String etapaFinal = (detalleEtapa != null)
                         ? detalleEtapa
                         : "FINALIZADA - Suministro " + numSuministro + " HABILITADO";

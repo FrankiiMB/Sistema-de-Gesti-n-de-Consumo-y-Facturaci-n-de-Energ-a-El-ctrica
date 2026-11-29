@@ -14,13 +14,26 @@ public class SupervisorControlMediciones extends Trabajador {
     }
 
     public OrdenInstalacion programarInstalacion(SolicitudSuministro solicitud, ContratistaInstalacion contratista) {
+        if (solicitud == null || contratista == null) {
+            return null;
+        }
         OrdenInstalacion orden = new OrdenInstalacion(solicitud, contratista);
         orden.generarOrden();
         return orden;
     }
 
-    public void programarInstalacion(Contrato contrato, ContratistaInstalacion contratista) { }
-    public void observarLecturaYSolicitarCorreccion(LecturaMedidor lectura) { }
-    public void gestionarIncidenciaLectura(IncidenciaLectura incidencia) { }
-    public boolean autorizarCalculoEspecial(Medidor medidor) { return false; }
+    // Responsabilidades del mismo rol en el módulo de Lectura y Facturación (UML)
+    public void observarLecturaYSolicitarCorreccion(LecturaMedidor lectura) {
+        if (lectura != null && !lectura.validar()) {
+            System.out.println("Lectura observada para corrección: " + lectura.getIdLectura());
+        }
+    }
+
+    public void gestionarIncidenciaLectura(IncidenciaLectura incidencia) {
+        // Gestionado en la vista/DAO de Lectura y Facturación
+    }
+
+    public boolean autorizarCalculoEspecial(Medidor medidor) {
+        return medidor != null && "ACTIVO".equalsIgnoreCase(medidor.getEstado());
+    }
 }

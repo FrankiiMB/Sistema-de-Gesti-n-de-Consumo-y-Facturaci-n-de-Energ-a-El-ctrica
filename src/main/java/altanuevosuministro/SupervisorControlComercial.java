@@ -1,7 +1,7 @@
 package altanuevosuministro;
 
-import morosidadcorteyreconexion.OrdenReconexion;
 import morosidadcorteyreconexion.OrdenCorte;
+import morosidadcorteyreconexion.OrdenReconexion;
 
 public class SupervisorControlComercial extends Trabajador {
 
@@ -18,22 +18,26 @@ public class SupervisorControlComercial extends Trabajador {
     }
 
     public boolean registrarResultadoFactibilidad(SolicitudSuministro solicitud, int esViable) {
-        if (solicitud == null) return false;
-        if (esViable == 1) {
-            solicitud.getPredio().setEsFactible(true);
-            solicitud.actualizarEstado(EstadoSolicitud.APROBADA);
-            return true;
-        } else {
-            solicitud.getPredio().setEsFactible(false);
-            solicitud.actualizarEstado(EstadoSolicitud.RECHAZADA);
+        if (solicitud == null || solicitud.getPredio() == null) {
             return false;
         }
+
+        boolean viable = (esViable == 1);
+        solicitud.getPredio().setEsFactible(viable);
+        solicitud.actualizarEstado(viable ? EstadoSolicitud.APROBADA : EstadoSolicitud.RECHAZADA);
+
+        return viable;
     }
 
     public void coordinarInstalacion(OrdenInstalacion orden) {
-        if (orden != null) orden.generarOrden();
+        if (orden != null) {
+            orden.generarOrden();
+        }
     }
 
-    public void coordinarYSupervisarCorte(OrdenCorte orden) { }
-    public void coordinarYSupervisarReconexion(OrdenReconexion orden) { }
+    public void coordinarYSupervisarCorte(OrdenCorte orden) {
+    }
+
+    public void coordinarYSupervisarReconexion(OrdenReconexion orden) {
+    }
 }

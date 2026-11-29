@@ -1,6 +1,5 @@
 package altanuevosuministro;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class AuxiliarComercial extends Trabajador {
@@ -13,15 +12,15 @@ public class AuxiliarComercial extends Trabajador {
         super(codigoTrabajador, "Auxiliar Comercial", nombres, apellidos, dni);
     }
 
+    private <T extends IValidable> boolean verificar(T objeto) {
+        return objeto != null && objeto.validar();
+    }
+
     public SolicitudSuministro recibirSolicitud(Cliente cliente, Predio predio, List<Documento> documentos) {
-        Expediente exp = new Expediente("EXP-" + (int)(Math.random() * 900 + 100));
-        if (documentos != null) {
-            for (Documento doc : documentos) {
-                exp.agregarDocumento(doc);
-            }
+        if (cliente == null) {
+            return null;
         }
-        return new SolicitudSuministro("SOL-" + (int)(Math.random() * 900 + 100),
-                cliente, predio, EstadoSolicitud.PENDIENTE, exp, LocalDate.now());
+        return cliente.solicitarSuministro(predio, documentos);
     }
 
     public boolean verificarDocumentacionRequisitos(Expediente expediente, CondicionCliente condicion) {
@@ -29,11 +28,11 @@ public class AuxiliarComercial extends Trabajador {
     }
 
     public boolean verificarDocumentacionRequisitos(Expediente expediente) {
-        return expediente != null && expediente.validar();
+        return verificar(expediente);
     }
 
     public boolean verificarPredio(Predio predio) {
-        return predio != null && predio.validar();
+        return verificar(predio);
     }
 
     public void firmarContrato(Contrato contrato) {
@@ -43,6 +42,6 @@ public class AuxiliarComercial extends Trabajador {
     }
 
     public boolean cobrarPresupuesto(double presupuesto) {
-        return presupuesto > 0;
+        return Double.isFinite(presupuesto) && presupuesto > 0;
     }
 }
