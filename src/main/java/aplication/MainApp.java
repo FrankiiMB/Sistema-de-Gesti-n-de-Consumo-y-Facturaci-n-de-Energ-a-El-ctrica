@@ -26,7 +26,7 @@ public class MainApp extends Application {
 
         this.mainScene = new Scene(new Pane(), 1120, 700);
         this.primaryStage.setScene(mainScene);
-        this.primaryStage.setOnCloseRequest(e -> ContextoSistema.cerrarSesion());
+        this.primaryStage.setOnCloseRequest(e -> SesionUsuario.cerrarSesion());
 
         mostrarLogin();
         this.primaryStage.show();

@@ -116,21 +116,21 @@ public class LoginView {
             String pass = txtPass.getText();
 
             if (user.isEmpty() || pass.isEmpty()) {
-                lblError.setText("Debe ingresar obligatoriamente su identificador y contraseña.");
+                lblError.setText("Es necesario ingresar esta información");
                 return;
             }
 
             try {
                 UsuarioDTO autenticado = usuarioDAO.autenticar(user, pass);
                 if (autenticado == null) {
-                    lblError.setText("Credenciales incorrectas.");
+                    lblError.setText("Los datos ingresados son incorrectos");
                     return;
                 }
-                ContextoSistema.setUsuario(autenticado);
+                SesionUsuario.setUsuario(autenticado);
                 app.mostrarDashboard();
             } catch (SQLException ex) {
                 System.err.println("Detalle SQL: " + ex.getMessage());
-                lblError.setText("Hubo un error de conexión con la base de datos.");
+                lblError.setText("Hubo un error de conexión.");
             }
         };
 

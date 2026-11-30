@@ -20,7 +20,7 @@ public class DashboardView {
     }
 
     public Parent getView() {
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
 
         HBox topBar = new HBox(15);
         topBar.setPadding(new Insets(10, 18, 10, 18));
@@ -40,7 +40,7 @@ public class DashboardView {
         Button btnSalir = new Button("Cerrar Sesión");
         btnSalir.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 5;");
         btnSalir.setOnAction(e -> {
-            ContextoSistema.cerrarSesion();
+            SesionUsuario.cerrarSesion();
             app.mostrarLogin();
         });
 
@@ -146,8 +146,7 @@ public class DashboardView {
         }
 
         if (rol.equals("Supervisor de Cobranzas") || rol.equals("Entidad Recaudadora / CAR")
-                || rol.equals("Asistente de Recaudación") || rol.equals("Contratista ejecutor de corte y reconexión")
-                || rol.equals("Técnico Supervisor Comercial")) {
+                || rol.equals("Asistente de Recaudación")) {
             if (menu.getChildren().stream().noneMatch(n -> n instanceof Label l && l.getText().equals("MOROSIDAD Y CORTES"))) {
                 agregarSeccion(menu, "MOROSIDAD Y CORTES");
             }

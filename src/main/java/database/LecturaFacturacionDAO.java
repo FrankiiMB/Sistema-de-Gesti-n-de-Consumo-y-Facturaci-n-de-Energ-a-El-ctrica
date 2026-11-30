@@ -221,8 +221,6 @@ public class LecturaFacturacionDAO {
         String sqlOrden = "INSERT INTO ordenes_lectura (id_orden, fecha_programada, estado, ruta, bloque, id_periodo, codigo_contratista) "
                         + "VALUES (?, ?, 'PROGRAMADA', ?, ?, ?, ?)";
 
-        String contratistaDefecto = "Contratista Lectura Norte S.A.C.";
-
         try (Connection con = ConexionDB.getInstancia().getConexion()) {
             String codContratista = resolverCodigoContratistaPorRol(con, "Contratista de Lectura", "ADM-001");
             con.setAutoCommit(false);
@@ -803,7 +801,8 @@ public class LecturaFacturacionDAO {
     }
 
     // 11. Consultar ciclo completo de lecturas, cálculos, recibos e incidencias
-    public List<CicloLecturaFila> listarCicloLecturasFacturacion(String filtroSuministro) {
+    //     Si idClienteTitular != null, filtra todos los suministros pertenecientes a ese cliente.
+    public List<CicloLecturaFila> listarCicloLecturasFacturacion(Integer idClienteTitular) {
         List<CicloLecturaFila> lista = new ArrayList<>();
         StringBuilder sb = new StringBuilder(
                 "SELECT lm.id_lectura, lm.id_periodo, lm.numero_suministro, "
@@ -835,15 +834,15 @@ public class LecturaFacturacionDAO {
                 + "OUTER APPLY (SELECT TOP 1 * FROM recibos r2 WHERE r2.id_calculo = c.id_calculo ORDER BY r2.nro_recibo DESC) r "
                 + "OUTER APPLY (SELECT TOP 1 * FROM ordenes_reparto rep2 WHERE rep2.nro_recibo = r.nro_recibo ORDER BY rep2.id_reparto DESC) rep ");
 
-        if (filtroSuministro != null && !filtroSuministro.isBlank()) {
-            sb.append("WHERE lm.numero_suministro = ? ");
+        if (idClienteTitular != null) {
+            sb.append("WHERE s.id_cliente_titular = ? ");
         }
         sb.append("ORDER BY lm.fecha_toma DESC, lm.id_lectura DESC");
 
         try (Connection con = ConexionDB.getInstancia().getConexion();
              PreparedStatement ps = con.prepareStatement(sb.toString())) {
-            if (filtroSuministro != null && !filtroSuministro.isBlank()) {
-                ps.setString(1, filtroSuministro.trim());
+            if (idClienteTitular != null) {
+                ps.setInt(1, idClienteTitular);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

@@ -42,9 +42,9 @@ public class VistaProcesoAlta {
         grid.setHgap(20);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
-        grid.getColumnConstraints().addAll(new ColumnConstraints(230), new ColumnConstraints(340));
+        grid.getColumnConstraints().addAll(new ColumnConstraints(230), new ColumnConstraints(410));
 
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
         boolean esCliente = u != null && "Cliente".equalsIgnoreCase(u.categoriaRol);
 
         ComboBox<TipoPersona> cmbTipoPersona = new ComboBox<>(FXCollections.observableArrayList(TipoPersona.values()));
@@ -89,6 +89,19 @@ public class VistaProcesoAlta {
         CheckBox chkPoder = new CheckBox("Carta poder legalizada del propietario (Obligatorio inquilino)");
         CheckBox chkArrend = new CheckBox("Contrato de arrendamiento legalizado (Obligatorio inquilino)");
 
+        Runnable actualizarChecksInquilino = () -> {
+            boolean esInquilino = cmbCondicion.getValue() == CondicionCliente.INQUILINO;
+            chkPoder.setDisable(!esInquilino);
+            chkArrend.setDisable(!esInquilino);
+            if (!esInquilino) {
+                chkPoder.setSelected(false);
+                chkArrend.setSelected(false);
+            }
+        };
+
+        actualizarChecksInquilino.run();
+        cmbCondicion.valueProperty().addListener((obs, ant, nue) -> actualizarChecksInquilino.run());
+
         VBox boxDocs = new VBox(6, chkCarta, chkTitulo, chkCroquis, chkPoder, chkArrend);
 
         grid.add(new Label("Tipo de persona:"), 0, 0);          grid.add(cmbTipoPersona, 1, 0);
@@ -120,6 +133,7 @@ public class VistaProcesoAlta {
             chkCroquis.setSelected(false);
             chkPoder.setSelected(false);
             chkArrend.setSelected(false);
+            actualizarChecksInquilino.run();
         });
 
         btnEnviar.setOnAction(e -> {
@@ -174,7 +188,7 @@ public class VistaProcesoAlta {
 
     //Bandeja de Alta de Nuevo Suministro
     public Parent vistaBandejaAlta() {
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
         boolean esCliente = "Cliente".equalsIgnoreCase(u != null ? u.categoriaRol : "");
         boolean esAdmin = "Administrador".equalsIgnoreCase(rol);
@@ -229,7 +243,6 @@ public class VistaProcesoAlta {
             });
             return row;
         });
-
 
         TitledPane panelDetalle = new TitledPane();
         panelDetalle.setText("Resumen de Inspección");

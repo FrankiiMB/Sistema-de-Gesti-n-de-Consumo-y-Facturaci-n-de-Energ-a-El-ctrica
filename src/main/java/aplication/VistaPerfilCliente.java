@@ -16,7 +16,7 @@ public class VistaPerfilCliente {
     private boolean cambiandoPassword = false;
 
     public Parent vistaActualizarDatos() {
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
         boolean esJuridica = "JURIDICA".equalsIgnoreCase(u.tipoPersona);
 
         VBox root = new VBox(12);

@@ -25,11 +25,9 @@ public class VistaProcesoFacturacion {
 
     private final LecturaFacturacionDAO dao = new LecturaFacturacionDAO();
 
-    // =========================================================================
-    // VISTA 2A: CRONOGRAMA, TOMA DE LECTURA EN CAMPO Y SUPERVISIÓN DE MEDICIONES
-    // =========================================================================
+    // CRONOGRAMA, TOMA DE LECTURA EN CAMPO Y SUPERVISIÓN DE MEDICIONES
     public Parent vistaTomaLectura() {
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
         boolean esAdmin = "Administrador".equalsIgnoreCase(rol);
 
@@ -40,9 +38,7 @@ public class VistaProcesoFacturacion {
         lblTitulo.setFont(Font.font("System", FontWeight.BOLD, 18));
         root.getChildren().add(lblTitulo);
 
-        // ---------------------------------------------------------------------
         // TABLA DE ÓRDENES Y CRONOGRAMA PROGRAMADO
-        // ---------------------------------------------------------------------
         TitledPane panelOrdenes = new TitledPane();
         panelOrdenes.setText("Órdenes de Lectura Programadas y Asignadas al Contratista");
         panelOrdenes.setCollapsible(false);
@@ -80,9 +76,7 @@ public class VistaProcesoFacturacion {
         tablaOrdenes.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         panelOrdenes.setContent(tablaOrdenes);
 
-        // ---------------------------------------------------------------------
         // TABLA CENTRAL DE LECTURAS TOMADAS EN CAMPO
-        // ---------------------------------------------------------------------
         TableView<CicloLecturaFila> tabla = new TableView<>();
         tabla.setPrefHeight(200);
 
@@ -125,9 +119,7 @@ public class VistaProcesoFacturacion {
             return row;
         });
 
-        // ---------------------------------------------------------------------
         // PANEL DE DETALLE ESTRUCTURADO DE LECTURA E INCIDENCIA
-        // ---------------------------------------------------------------------
         TitledPane panelDetalle = new TitledPane();
         panelDetalle.setText("Detalle de Lectura e Incidencia");
         panelDetalle.setCollapsible(false);
@@ -151,9 +143,7 @@ public class VistaProcesoFacturacion {
             }
         };
 
-        // ---------------------------------------------------------------------
         // PANEL 1: ASISTENTE DE FACTURACIÓN - PROGRAMAR CRONOGRAMA
-        // ---------------------------------------------------------------------
         if (esAdmin || "Asistente de Facturación".equalsIgnoreCase(rol)) {
             TitledPane panelAsistente = new TitledPane();
             panelAsistente.setText("Programación de Periodo (~30 días) y Órdenes de Lectura");
@@ -203,9 +193,7 @@ public class VistaProcesoFacturacion {
 
         root.getChildren().add(panelOrdenes);
 
-        // ---------------------------------------------------------------------
         // PANEL 2: CONTRATISTA DE LECTURA - TOMA EN CAMPO E INCIDENCIAS
-        // ---------------------------------------------------------------------
         Button btnReenviarCorregida = new Button("Reevaluar Visita y Reenviar Corrección");
         btnReenviarCorregida.setDisable(true);
 
@@ -377,9 +365,7 @@ public class VistaProcesoFacturacion {
             root.getChildren().add(panelContratista);
         }
 
-        // ---------------------------------------------------------------------
         // PANEL 3: ACCIONES DE SUPERVISIÓN
-        // ---------------------------------------------------------------------
         FlowPane accionesSupervision = new FlowPane(10, 8);
         Button btnVerificarTecnico = new Button("Verificar Lectura y Pre-calcular");
         Button btnSolicitarNuevaLectura = new Button("Solicitar Nueva Lectura / Corrección al Contratista");
@@ -570,11 +556,9 @@ public class VistaProcesoFacturacion {
         return root;
     }
 
-    // =========================================================================
     // VISTA 2B: PRE-FACTURACIÓN, EMISIÓN DE RECIBOS Y REPARTO
-    // =========================================================================
     public Parent vistaPreFacturacionYReparto() {
-        UsuarioDTO u = ContextoSistema.getUsuario();
+        UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
         boolean esCliente = "Cliente".equalsIgnoreCase(u != null ? u.categoriaRol : "");
         boolean esAdmin = "Administrador".equalsIgnoreCase(rol);
@@ -636,9 +620,7 @@ public class VistaProcesoFacturacion {
             return row;
         });
 
-        // ---------------------------------------------------------------------
         // PANEL DE DESGLOSE TARIFARIO E HISTÓRICO EN TARJETA PROFESIONAL
-        // ---------------------------------------------------------------------
         TitledPane panelDesglose = new TitledPane();
         panelDesglose.setText("Detalle Tarifario e Histórico del Recibo");
         panelDesglose.setCollapsible(false);
@@ -945,16 +927,26 @@ public class VistaProcesoFacturacion {
     }
 
     private void recargarTablaFacturacion(TableView<CicloLecturaFila> tabla, boolean esCliente, UsuarioDTO u) {
-        String filtroSum = (esCliente && u != null && u.codigoSuministro != null) ? u.codigoSuministro : null;
-        var lista = dao.listarCicloLecturasFacturacion(filtroSum);
         if (esCliente) {
-            lista = lista.stream()
+            if (u == null || u.idPersona <= 0) {
+                tabla.setItems(FXCollections.observableArrayList());
+                tabla.setPlaceholder(new Label("Aún no cuenta con suministros activos ni recibos emitidos."));
+                tabla.getSelectionModel().clearSelection();
+                return;
+            }
+            var lista = dao.listarCicloLecturasFacturacion(u.idPersona).stream()
                     .filter(f -> f.nroRecibo != null
                             && ("ENTREGADO".equalsIgnoreCase(f.estadoRecibo)
                             || "EXITOSO".equalsIgnoreCase(f.resultadoReparto)
                             || "PAGADO".equalsIgnoreCase(f.estadoRecibo)))
                     .toList();
+            tabla.setItems(FXCollections.observableArrayList(lista));
+            tabla.setPlaceholder(new Label("Aún no cuenta con recibos emitidos en sus suministros."));
+            tabla.getSelectionModel().clearSelection();
+            return;
         }
+
+        var lista = dao.listarCicloLecturasFacturacion(null);
         tabla.setItems(FXCollections.observableArrayList(lista));
         tabla.getSelectionModel().clearSelection();
     }
