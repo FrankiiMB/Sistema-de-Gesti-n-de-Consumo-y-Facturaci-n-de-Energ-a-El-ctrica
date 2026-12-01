@@ -1,10 +1,10 @@
 package aplication;
 
 import database.MorosidadDAO;
-import database.MorosidadDAO.EntidadRecaudadoraDTO;
-import database.MorosidadDAO.ReciboPagoFila;
-import database.MorosidadDAO.SuministroMorosidadFila;
-import database.UsuarioDAO.UsuarioDTO;
+import dto.EntidadRecaudadoraDTO;
+import dto.ReciboPagoFila;
+import dto.SuministroMorosidadFila;
+import dto.UsuarioDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;

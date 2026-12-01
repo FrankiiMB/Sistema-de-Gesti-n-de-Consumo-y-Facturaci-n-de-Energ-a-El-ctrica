@@ -1,10 +1,10 @@
 package aplication;
 
 import database.LecturaFacturacionDAO;
-import database.LecturaFacturacionDAO.CicloLecturaFila;
-import database.LecturaFacturacionDAO.OrdenLecturaDTO;
-import database.LecturaFacturacionDAO.SuministroActivoDTO;
-import database.UsuarioDAO.UsuarioDTO;
+import dto.CicloLecturaFila;
+import dto.OrdenLecturaDTO;
+import dto.SuministroActivoDTO;
+import dto.UsuarioDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;

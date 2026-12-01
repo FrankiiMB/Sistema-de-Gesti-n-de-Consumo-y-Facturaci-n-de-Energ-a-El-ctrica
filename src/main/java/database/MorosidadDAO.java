@@ -1,6 +1,9 @@
 package database;
 
 import aplication.GeneradorCodigo;
+import dto.EntidadRecaudadoraDTO;
+import dto.ReciboPagoFila;
+import dto.SuministroMorosidadFila;
 import lecturafacturacionyrepartoderecibos.EstadoRecibo;
 import lecturafacturacionyrepartoderecibos.Recibo;
 import morosidadcorteyreconexion.*;
@@ -11,134 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MorosidadDAO {
-
-    public static class EntidadRecaudadoraDTO {
-        public String ruc;
-        public String nombre;
-
-        @Override
-        public String toString() {
-            return nombre + " (RUC: " + ruc + ")";
-        }
-    }
-
-    public static class SuministroMorosidadFila {
-        public String numeroSuministro;
-        public String titular;
-        public String condicionCliente;
-        public String direccion;
-        public String numeroMedidor;
-        public double lecturaActualMedidor;
-        public String estadoSuministro; // ACTIVO, CON_DEUDA, CORTADO, BAJA_DEFINITIVA
-        public double acumuladoDeudaVencida;
-
-        public int cantidadRecibosPendientes;
-        public int cantidadRecibosVencidos;
-        public double totalCapitalPendiente;
-        public double totalInteresMora;
-        public double totalRecargoCorte;
-        public double totalExigible;
-
-        public String idOrdenCorte;
-        public LocalDate fechaProgCorte;
-        public String estadoOrdenCorte; // PROGRAMADA, EJECUTADA, ANULADA, VERIFICADA
-        public String tipoCorte;        // TIPO_I_FUSIBLE, TIPO_II_CAJA_MEDICION, TIPO_III_ACOMETIDA
-        public Double lecturaEjecucionCorte;
-        public LocalDate fechaEjecucionCorte;
-
-        public String idConvenio;
-        public int cuotasTotales;
-        public int cuotasPagadas;
-        public double montoFinanciado;
-        public double montoCuota;
-        public boolean convenioVigente;
-
-        public String idOrdenReconexion;
-        public LocalDate fechaProgReconexion;
-        public String estadoOrdenReconexion; // PROGRAMADA, EJECUTADA, ANULADA, VERIFICADA
-
-        public String obtenerDiagnosticoFlujo() {
-            if ("BAJA_DEFINITIVA".equalsIgnoreCase(estadoSuministro)) {
-                return "BAJA DEFINITIVA POR MOROSIDAD IRRECUPERABLE (RN-22)";
-            }
-            if ("PROGRAMADA".equalsIgnoreCase(estadoOrdenReconexion)) {
-                return "RECONEXIÓN PROGRAMADA (" + idOrdenReconexion + ") - PENDIENTE CAMPO";
-            }
-            if ("EJECUTADA".equalsIgnoreCase(estadoOrdenReconexion)) {
-                return "RECONEXIÓN EJECUTADA - PENDIENTE INSPECCIÓN TÉCNICA (HU-21)";
-            }
-            if ("CORTADO".equalsIgnoreCase(estadoSuministro)) {
-                if (convenioVigente) {
-                    return "CORTADO CON CONVENIO VIGENTE (" + idConvenio + ") - APTO RECONEXIÓN (RN-21)";
-                }
-                if (totalExigible <= 0.0) {
-                    return "CORTADO CON DEUDA REGULARIZADA - APTO RECONEXIÓN (RN-21)";
-                }
-                if ("EJECUTADA".equalsIgnoreCase(estadoOrdenCorte)) {
-                    return "CORTADO (" + tipoCorte + ") - PENDIENTE AUDITORÍA TÉCNICA (HU-17)";
-                }
-                return "SERVICIO CORTADO (" + tipoCorte + ") - DEUDA PENDIENTE S/ " + String.format("%.2f", totalExigible);
-            }
-            if ("PROGRAMADA".equalsIgnoreCase(estadoOrdenCorte)) {
-                return "ORDEN DE CORTE PROGRAMADA (" + tipoCorte + ") - PENDIENTE EJECUCIÓN";
-            }
-            if (cantidadRecibosVencidos >= 2) {
-                return "MOROSO CRÍTICO (" + cantidadRecibosVencidos + " RECIBOS VENCIDOS) - CANDIDATO A CORTE (HU-16)";
-            }
-            if (cantidadRecibosVencidos == 1) {
-                return "EN SEGUIMIENTO (1 RECIBO VENCIDO - SIN CORTE, HU-15)";
-            }
-            if (cantidadRecibosPendientes > 0) {
-                return "CON RECIBO POR VENCER (" + cantidadRecibosPendientes + ")";
-            }
-            return "AL DÍA - SIN DEUDA VENCIDA (RN-15)";
-        }
-    }
-
-    public static class ReciboPagoFila {
-        public String nroRecibo;
-        public String numeroSuministro;
-        public String titular;
-        public String estadoSuministro;
-        public LocalDate fechaEmision;
-        public LocalDate fechaVencimiento;
-        public long diasVencidos;
-        public double importeCapital;
-        public double interesMoratorio;
-        public double recargoCorte;
-        public double totalExigible;
-        public String estadoRecibo; // EMITIDO, ENTREGADO, VENCIDO, PAGADO, ANULADO
-
-        public Integer idPagoCar;
-        public String entidadCar;
-        public double montoPagadoCar;
-        public boolean conciliado;
-        public boolean reversado;
-
-        public String obtenerEstadoRecaudacion() {
-            boolean tuvoMoraOCorte = (interesMoratorio + recargoCorte) > 0.0;
-            if ("PAGADO".equalsIgnoreCase(estadoRecibo)) {
-                if (conciliado && !reversado && entidadCar != null) {
-                    return tuvoMoraOCorte
-                            ? "PAGADO Y CONCILIADO - MORA REGULARIZADA (" + entidadCar + ")"
-                            : "PAGADO EN FECHA Y CONCILIADO (" + entidadCar + ")";
-                }
-                return tuvoMoraOCorte
-                        ? "PAGADO (MORA REGULARIZADA)"
-                        : "PAGADO (EN FECHA / PUNTUAL)";
-            }
-            if (idPagoCar != null && !conciliado && !reversado) {
-                return "REPORTADO POR CAR (" + entidadCar + ") - PENDIENTE CONCILIACIÓN (HU-19)";
-            }
-            if (reversado) {
-                return "PAGO REVERSADO (CHEQUE SIN FONDOS) - DEUDA ACTIVA (HU-19)";
-            }
-            if (diasVencidos > 0) {
-                return "VENCIDO (" + diasVencidos + " DÍAS) - EXIGIBLE S/ " + String.format("%.2f", totalExigible);
-            }
-            return "PENDIENTE DE PAGO (" + estadoRecibo + ")";
-        }
-    }
 
     // 0. Asegurar entidades recaudadoras iniciales (CAR) si la tabla está vacía
     public List<EntidadRecaudadoraDTO> listarEntidadesRecaudadoras() {
@@ -241,8 +116,7 @@ public class MorosidadDAO {
         return Math.round((interesCompensatorio + mora) * 100.0) / 100.0;
     }
 
-    // 2. Listar cartera: si es cliente (idClienteTitular != null) muestra TODOS sus suministros;
-    //    si es trabajador (idClienteTitular == null) muestra SOLO cuentas dentro del proceso de morosidad/corte/reconexión
+    // 2. Listar cartera
     public List<SuministroMorosidadFila> listarCarteraMorosidad(Integer idClienteTitular) {
         sincronizarCarteraMorosidad();
         List<SuministroMorosidadFila> lista = new ArrayList<>();
@@ -339,8 +213,7 @@ public class MorosidadDAO {
         return lista;
     }
 
-    // 3. Listar recibos: si es cliente (idClienteTitular != null) muestra los de todos sus suministros;
-    //    si es trabajador muestra SOLO pendientes, vencidos o pendientes de conciliar
+    // 3. Listar recibos
     public List<ReciboPagoFila> listarRecibosYRecaudacion(Integer idClienteTitular, boolean sincronizar) {
         if (sincronizar) {
             sincronizarCarteraMorosidad();
@@ -406,7 +279,7 @@ public class MorosidadDAO {
         return lista;
     }
 
-    // 4. HU-15 / HU-16: Supervisor de Cobranzas programa orden de corte (requiere >= 2 recibos vencidos y no estar cortado)
+    // 4. HU-15 / HU-16: Supervisor de Cobranzas programa orden de corte
     public OrdenCorte programarOrdenCorte(SuministroMorosidadFila fila) throws SQLException {
         if (fila == null) {
             throw new SQLException("Seleccione un suministro de la tabla.");
@@ -603,7 +476,7 @@ public class MorosidadDAO {
         return cargo;
     }
 
-    // 8. HU-21 / RN-17: Técnico Supervisor Comercial detecta reconexión clandestina en suministro cortado -> escala corte
+    // 8. HU-21 / RN-17: Técnico Supervisor Comercial detecta reconexión clandestina en suministro cortado
     public TipoCorte detectarReconexionNoAutorizadaYEscalar(SuministroMorosidadFila fila, double lecturaInspeccion) throws SQLException {
         if (fila == null || !"CORTADO".equalsIgnoreCase(fila.estadoSuministro)) {
             throw new SQLException("HU-21: La detección de reconexión no autorizada aplica sobre suministros en estado CORTADO.");
@@ -634,7 +507,7 @@ public class MorosidadDAO {
         return nuevoTipo;
     }
 
-    // 9. HU-18 / RN-20: Entidad Recaudadora (CAR) recibe pago completo (rechaza abonos parciales en recibos vencidos)
+    // 9. HU-18 / RN-20: Entidad Recaudadora (CAR) recibe pago completo
     public void registrarPagoEnCAR(ReciboPagoFila reciboFila, String rucEntidad, double montoPagado) throws SQLException {
         if (reciboFila == null) {
             throw new SQLException("Seleccione un recibo para registrar el pago.");
@@ -662,7 +535,7 @@ public class MorosidadDAO {
         }
     }
 
-    // 10. HU-19 / RN-20: Asistente de Recaudación concilia pago comunicado por CAR y actualiza saldo en tiempo real
+    // 10. HU-19 / RN-20: Asistente de Recaudación concilia pago comunicado por CAR
     public void conciliarPagoCAR(ReciboPagoFila reciboFila) throws SQLException {
         if (reciboFila == null || reciboFila.idPagoCar == null) {
             throw new SQLException("No existe una operación de pago reportada por el CAR para este recibo.");
@@ -710,7 +583,7 @@ public class MorosidadDAO {
         sincronizarCarteraMorosidad();
     }
 
-    // 11. HU-19: Asistente de Recaudación reversa pago por cheque rebotado / sin fondos
+    // 11. HU-19: Asistente de Recaudación reversa pago por cheque rebotado
     public void reversarPagoPorChequeRebotado(ReciboPagoFila reciboFila, String motivo) throws SQLException {
         if (reciboFila == null || reciboFila.idPagoCar == null) {
             throw new SQLException("No hay operación bancaria registrada en este recibo para reversar.");
@@ -846,7 +719,7 @@ public class MorosidadDAO {
         }
     }
 
-    // 14. HU-20 / RN-21: Supervisor de Cobranzas genera Orden de Reconexión solo si pagó todo o tiene convenio vigente
+    // 14. HU-20 / RN-21: Supervisor de Cobranzas genera Orden de Reconexión
     public String generarOrdenReconexion(SuministroMorosidadFila fila) throws SQLException {
         if (fila == null) {
             throw new SQLException("Seleccione un suministro.");
@@ -968,10 +841,10 @@ public class MorosidadDAO {
             throw new SQLException("Seleccione un suministro.");
         }
         if (!"CORTADO".equalsIgnoreCase(fila.estadoSuministro)) {
-            throw new SQLException("RN-22: La baja definitiva por morosidad aplica únicamente a suministros CORTADOS sin regularizar.");
+            throw new SQLException("La baja definitiva por morosidad aplica únicamente a suministros CORTADOS sin regularizar.");
         }
         if (fila.totalExigible <= 0 || fila.convenioVigente) {
-            throw new SQLException("RN-22: El suministro no presenta morosidad irrecuperable (deuda saldada o convenio vigente).");
+            throw new SQLException("El suministro no presenta morosidad irrecuperable (deuda saldada o convenio vigente).");
         }
 
         try (Connection con = ConexionDB.getInstancia().getConexion();

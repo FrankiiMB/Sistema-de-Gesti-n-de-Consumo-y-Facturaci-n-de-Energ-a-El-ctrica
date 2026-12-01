@@ -1,75 +1,14 @@
 package database;
 
+import dto.RolDTO;
+import dto.UsuarioDTO;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class UsuarioDAO {
 
-    public static class RolDTO {
-        public int idRol;
-        public String categoria;
-        public String nombreRol;
-        public String prefijo;
-
-        public RolDTO(int idRol, String categoria, String nombreRol, String prefijo) {
-            this.idRol = idRol;
-            this.categoria = categoria;
-            this.nombreRol = nombreRol;
-            this.prefijo = prefijo;
-        }
-
-        @Override
-        public String toString() {
-            return categoria + "  ·  " + nombreRol;
-        }
-    }
-
-    public static class UsuarioDTO {
-        public int idPersona;
-        public String codigoUsuario;
-        public String clave;
-        public int idRol;
-        public String nombreRol;
-        public String categoriaRol;
-        public String nombres;
-        public String apellidos;
-        public String tipoPersona;
-        public String tipoDocumento;
-        public String numeroDocumentoIdentidad;
-        public String codigoSuministro;
-        public String condicionCliente;
-        public String direccion;
-        public String telefono;
-        public String correo;
-
-        //Doble perfil para trabajadores que tambien son clientes
-        public boolean tienePerfilTrabajador;
-        public boolean tienePerfilCliente;
-        public String rolTrabajador;
-        public String categoriaTrabajador;
-        public String usuarioTrabajador;
-
-        public String getNombreCompleto() {
-            return nombres + (apellidos != null && !apellidos.isBlank() ? " " + apellidos : "");
-        }
-
-        public void activarModoCliente() {
-            this.nombreRol = "Cliente / Titular del suministro";
-            this.categoriaRol = "Cliente";
-            this.codigoUsuario = (this.codigoSuministro != null && !this.codigoSuministro.isBlank())
-                    ? this.codigoSuministro
-                    : this.numeroDocumentoIdentidad;
-        }
-
-        public void activarModoTrabajador() {
-            this.nombreRol = this.rolTrabajador;
-            this.categoriaRol = this.categoriaTrabajador;
-            if (this.usuarioTrabajador != null) this.codigoUsuario = this.usuarioTrabajador;
-        }
-    }
-
-    //Lista de roles con sus abreviaciones de 3 letras
+    // Lista de roles con sus abreviaciones de 3 letras
     public List<RolDTO> listarRoles() {
         return List.of(
                 new RolDTO(1, "Sistema", "Administrador", "ADM"),
@@ -91,7 +30,7 @@ public class UsuarioDAO {
         );
     }
 
-    //Generar siguiente código para trabajador
+    // Generar siguiente código para trabajador
     public String generarSiguienteCodigoTrabajador(String prefijo) {
         int maxCorrelativo = 0;
         String sql = "SELECT codigo_trabajador FROM trabajadores WHERE codigo_trabajador LIKE ?";
@@ -121,7 +60,7 @@ public class UsuarioDAO {
     public UsuarioDTO autenticar(String identificador, String clave) throws SQLException {
         try (Connection con = ConexionDB.getInstancia().getConexion()) {
 
-            //Buscar en Trabajadores
+            // Buscar en Trabajadores
             String sqlTrab = """
                     SELECT p.id_persona, p.id_rol, r.nombre_rol, r.categoria,
                            p.nombres, p.apellidos, p.tipo_persona, p.tipo_documento,
@@ -162,7 +101,7 @@ public class UsuarioDAO {
                 }
             }
 
-            //Buscar en Clientes
+            // Buscar en Clientes
             String sqlCli = """
                     SELECT p.id_persona, p.id_rol, r.nombre_rol AS rol_persona, r.categoria AS cat_persona,
                            p.nombres, p.apellidos, p.tipo_persona, p.tipo_documento,
@@ -207,7 +146,7 @@ public class UsuarioDAO {
         return null;
     }
 
-    //Registrar cuenta de cliente
+    // Registrar cuenta de cliente
     public boolean registrarCliente(String clave, String nombres, String apellidos,
                                     String tipoPersona, String tipoDoc, String numDoc,
                                     String condicionCliente, String direccion,
@@ -258,7 +197,7 @@ public class UsuarioDAO {
         }
     }
 
-    //Registrar trabajador
+    // Registrar trabajador
     public boolean registrarTrabajador(String codigoTrabajador, String clave, int idRol, String nombres,
                                        String apellidos, String tipoPersona, String tipoDoc,
                                        String numDoc, String direccion, String telefono, String correo) throws SQLException {
@@ -316,7 +255,7 @@ public class UsuarioDAO {
         }
     }
 
-    //Actualizar datos de contacto y contraseña del Cliente
+    // Actualizar datos de contacto y contraseña del Cliente
     public boolean actualizarDatosCliente(int idPersona, String direccion, String telefono,
                                           String correo, String nuevaClave) throws SQLException {
         String sqlPersona = "UPDATE personas SET direccion = ?, telefono = ?, correo = ? WHERE id_persona = ?";
@@ -346,7 +285,7 @@ public class UsuarioDAO {
         }
     }
 
-    //Listar todas las cuentas registradas
+    // Listar todas las cuentas registradas
     public List<UsuarioDTO> listarUsuarios() {
         List<UsuarioDTO> lista = new ArrayList<>();
         String sql = """

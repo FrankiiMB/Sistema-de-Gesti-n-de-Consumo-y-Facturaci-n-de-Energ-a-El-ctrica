@@ -2,8 +2,8 @@ package aplication;
 
 import altanuevosuministro.*;
 import database.AltaSuministroDAO;
-import database.AltaSuministroDAO.SolicitudFila;
-import database.UsuarioDAO.UsuarioDTO;
+import dto.SolicitudFila;
+import dto.UsuarioDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;

@@ -1,6 +1,6 @@
 package aplication;
 
-import database.UsuarioDAO.UsuarioDTO;
+import dto.UsuarioDTO;
 
 public class SesionUsuario {
 

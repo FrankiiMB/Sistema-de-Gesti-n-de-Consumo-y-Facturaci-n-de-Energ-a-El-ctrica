@@ -2,34 +2,13 @@ package database;
 
 import aplication.GeneradorCodigo;
 import altanuevosuministro.*;
+import dto.SolicitudFila;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class AltaSuministroDAO {
-
-    public static class SolicitudFila {
-        public final SolicitudSuministro solicitud;
-        public final int idCliente;
-        public final String idContrato;
-        public final String idOrdenInstalacion;
-        public final String estadoInstalacion;
-        public final String idActa;
-        public final String numeroMedidorActa;
-
-        public SolicitudFila(SolicitudSuministro solicitud, int idCliente,
-                             String idContrato, String idOrdenInstalacion,
-                             String estadoInstalacion, String idActa, String numeroMedidorActa) {
-            this.solicitud = solicitud;
-            this.idCliente = idCliente;
-            this.idContrato = idContrato;
-            this.idOrdenInstalacion = idOrdenInstalacion;
-            this.estadoInstalacion = estadoInstalacion;
-            this.idActa = idActa;
-            this.numeroMedidorActa = numeroMedidorActa;
-        }
-    }
 
     // 1. Registrar nueva solicitud consultando estado real del Predio en SQL Server
     public void registrarSolicitud(SolicitudSuministro sol, int idClienteLogueado) throws SQLException {

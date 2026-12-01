@@ -1,8 +1,8 @@
 package aplication;
 
 import database.UsuarioDAO;
-import database.UsuarioDAO.RolDTO;
-import database.UsuarioDAO.UsuarioDTO;
+import dto.RolDTO;
+import dto.UsuarioDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;

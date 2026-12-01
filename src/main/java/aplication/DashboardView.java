@@ -1,6 +1,6 @@
 package aplication;
 
-import database.UsuarioDAO.UsuarioDTO;
+import dto.UsuarioDTO;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;

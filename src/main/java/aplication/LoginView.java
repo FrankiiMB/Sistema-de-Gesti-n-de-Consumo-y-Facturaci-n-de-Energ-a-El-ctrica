@@ -1,7 +1,7 @@
 package aplication;
 
 import database.UsuarioDAO;
-import database.UsuarioDAO.UsuarioDTO;
+import dto.UsuarioDTO;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
