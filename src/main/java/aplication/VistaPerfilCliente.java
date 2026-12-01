@@ -37,7 +37,6 @@ public class VistaPerfilCliente {
         grid.setPadding(new Insets(18));
         grid.getColumnConstraints().addAll(new ColumnConstraints(180), new ColumnConstraints(320));
 
-        // Campos de identidad (Solo lectura)
         TextField txtNombres = new TextField(u.nombres != null ? u.nombres : "");
         txtNombres.setEditable(false);
 
@@ -61,7 +60,6 @@ public class VistaPerfilCliente {
         TextField txtSuministro = new TextField(suministroTexto);
         txtSuministro.setEditable(false);
 
-        // Campos editables de contacto
         TextField txtDireccion = new TextField(u.direccion != null ? u.direccion : "");
         TextField txtTelefono = new TextField(u.telefono != null ? u.telefono : "");
         txtTelefono.setPromptText("Ej. 943123456");
@@ -69,10 +67,8 @@ public class VistaPerfilCliente {
         TextField txtCorreo = new TextField(u.correo != null ? u.correo : "");
         txtCorreo.setPromptText("Ej. cliente@correo.com");
 
-        // --- Botón para desplegar cambio de contraseña ---
-        Button btnTogglePassword = new Button("Actualizar contraseña");
+        Button btnTogglePassword = IconosUI.botonConIcono("Actualizar contraseña", IconosUI.LOCK, "#0F4C81");
 
-        // --- Apartado oculto de nueva contraseña ---
         PasswordField txtClaveOculta = new PasswordField();
         txtClaveOculta.setPromptText("Ingrese nueva contraseña");
 
@@ -82,7 +78,7 @@ public class VistaPerfilCliente {
         txtClaveVisible.setManaged(false);
         txtClaveVisible.textProperty().bindBidirectional(txtClaveOculta.textProperty());
 
-        ToggleButton btnVer1 = new ToggleButton("👁");
+        ToggleButton btnVer1 = IconosUI.botonVerPassword();
         btnVer1.setOnAction(e -> {
             boolean ver = btnVer1.isSelected();
             txtClaveVisible.setVisible(ver);
@@ -104,7 +100,7 @@ public class VistaPerfilCliente {
         txtConfirmVisible.setManaged(false);
         txtConfirmVisible.textProperty().bindBidirectional(txtConfirmOculta.textProperty());
 
-        ToggleButton btnVer2 = new ToggleButton("👁");
+        ToggleButton btnVer2 = IconosUI.botonVerPassword();
         btnVer2.setOnAction(e -> {
             boolean ver = btnVer2.isSelected();
             txtConfirmVisible.setVisible(ver);
@@ -137,7 +133,7 @@ public class VistaPerfilCliente {
         seccionPassword.setVisible(false);
         seccionPassword.setManaged(false);
 
-        Button btnGuardar = new Button("Guardar Cambios");
+        Button btnGuardar = IconosUI.botonConIconoColor("Guardar Cambios", IconosUI.SAVE, "#FFFFFF", "#0F4C81");
 
         Runnable validarClaves = () -> {
             if (!cambiandoPassword) {
@@ -172,11 +168,13 @@ public class VistaPerfilCliente {
 
             if (cambiandoPassword) {
                 btnTogglePassword.setText("Cancelar cambio de contraseña");
+                btnTogglePassword.setGraphic(IconosUI.crearIcono(IconosUI.CLOSE, "#DC2626", 0.68));
                 txtClaveOculta.clear();
                 txtConfirmOculta.clear();
                 validarClaves.run();
             } else {
                 btnTogglePassword.setText("Actualizar contraseña");
+                btnTogglePassword.setGraphic(IconosUI.crearIcono(IconosUI.LOCK, "#0F4C81", 0.68));
                 txtClaveOculta.clear();
                 txtConfirmOculta.clear();
                 btnGuardar.setDisable(false);
@@ -221,6 +219,7 @@ public class VistaPerfilCliente {
                         seccionPassword.setVisible(false);
                         seccionPassword.setManaged(false);
                         btnTogglePassword.setText("Actualizar contraseña");
+                        btnTogglePassword.setGraphic(IconosUI.crearIcono(IconosUI.LOCK, "#0F4C81", 0.68));
                         txtClaveOculta.clear();
                         txtConfirmOculta.clear();
                     }

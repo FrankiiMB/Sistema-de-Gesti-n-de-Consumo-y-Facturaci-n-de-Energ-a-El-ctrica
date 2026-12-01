@@ -84,8 +84,7 @@ public class LoginView {
         txtPassVisible.setManaged(false);
         txtPassVisible.textProperty().bindBidirectional(txtPass.textProperty());
 
-        ToggleButton btnVerPass = new ToggleButton("👁");
-        btnVerPass.setFocusTraversable(false);
+        ToggleButton btnVerPass = IconosUI.botonVerPassword();
         btnVerPass.setOnAction(e -> {
             boolean ver = btnVerPass.isSelected();
             txtPassVisible.setVisible(ver);
@@ -101,8 +100,9 @@ public class LoginView {
         Label lblError = new Label();
         lblError.setWrapText(true);
 
-        Button btnIngresar = new Button("Iniciar Sesión");
+        Button btnIngresar = IconosUI.botonConIconoColor("Iniciar Sesión", IconosUI.LOGIN, "#FFFFFF", "#0F4C81");
         btnIngresar.setMaxWidth(Double.MAX_VALUE);
+        btnIngresar.setPrefHeight(36);
         btnIngresar.setDefaultButton(true);
         VBox.setMargin(btnIngresar, new Insets(10, 0, 4, 0));
 
@@ -163,7 +163,6 @@ public class LoginView {
         contenedor.setPadding(new Insets(18, 22, 16, 22));
         contenedor.setPrefWidth(450);
 
-        //Indicador visual de pasos
         Label lblCirculo1 = new Label("1");
         lblCirculo1.setAlignment(Pos.CENTER);
         lblCirculo1.setPrefSize(28, 28);
@@ -191,7 +190,6 @@ public class LoginView {
 
         VBox stepper = new VBox(4, filaCirculos, filaTextos);
 
-        //Paso 1
         GridPane gridPaso1 = new GridPane();
         gridPaso1.setHgap(12);
         gridPaso1.setVgap(10);
@@ -271,9 +269,10 @@ public class LoginView {
         gridPaso1.add(new Label("Correo (opcional):"), 0, 7);   gridPaso1.add(txtCorreo, 1, 7);
         gridPaso1.add(new Label("Condición:"), 0, 8);           gridPaso1.add(cmbCondicion, 1, 8);
 
-        Button btnSiguiente = new Button("Siguiente →");
-        btnSiguiente.setStyle("-fx-background-color: #0078B9; -fx-text-fill: white; -fx-font-weight: bold;");
-        Button btnCancelar = new Button("Cancelar");
+        Button btnSiguiente = IconosUI.botonConIconoColor("Siguiente", IconosUI.ARROW_RIGHT, "#FFFFFF", "#0078B9");
+        btnSiguiente.setContentDisplay(ContentDisplay.RIGHT);
+
+        Button btnCancelar = IconosUI.botonConIcono("Cancelar", IconosUI.CLOSE, "#475569");
         btnCancelar.setOnAction(e -> dialog.close());
 
         HBox botonesPaso1 = new HBox(10, btnSiguiente, btnCancelar);
@@ -291,8 +290,7 @@ public class LoginView {
         txtClaveVisible.setManaged(false);
         txtClaveVisible.textProperty().bindBidirectional(txtClaveOculta.textProperty());
 
-        ToggleButton btnVer1 = new ToggleButton("👁");
-        btnVer1.setFocusTraversable(false);
+        ToggleButton btnVer1 = IconosUI.botonVerPassword();
         btnVer1.setOnAction(e -> {
             boolean ver = btnVer1.isSelected();
             txtClaveVisible.setVisible(ver);
@@ -313,8 +311,7 @@ public class LoginView {
         txtConfirmVisible.setManaged(false);
         txtConfirmVisible.textProperty().bindBidirectional(txtConfirmOculta.textProperty());
 
-        ToggleButton btnVer2 = new ToggleButton("👁");
-        btnVer2.setFocusTraversable(false);
+        ToggleButton btnVer2 = IconosUI.botonVerPassword();
         btnVer2.setOnAction(e -> {
             boolean ver = btnVer2.isSelected();
             txtConfirmVisible.setVisible(ver);
@@ -339,10 +336,9 @@ public class LoginView {
         );
         boxRequisitos.setStyle("-fx-background-color: #F8FAFC; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #E2E8F0; -fx-border-radius: 6;");
 
-        Button btnVolver = new Button("← Volver");
-        Button btnRegistrarme = new Button("Registrarme");
+        Button btnVolver = IconosUI.botonConIcono("Volver", IconosUI.ARROW_LEFT, "#475569");
+        Button btnRegistrarme = IconosUI.botonConIconoColor("Registrarme", IconosUI.CHECK, "#FFFFFF", "#0078B9");
         btnRegistrarme.setDisable(true);
-        btnRegistrarme.setStyle("-fx-background-color: #0078B9; -fx-text-fill: white; -fx-font-weight: bold;");
 
         Runnable validarClaves = () -> {
             String c1 = txtClaveOculta.getText();
@@ -379,7 +375,6 @@ public class LoginView {
         panePaso2.setVisible(false);
         panePaso2.setManaged(false);
 
-        // Transición Paso 1 a Paso 2
         btnSiguiente.setOnAction(e -> {
             boolean esJuridica = "JURIDICA".equals(cmbTipoPersona.getValue());
             String tipoDoc = cmbTipoDoc.getValue();
@@ -415,7 +410,6 @@ public class LoginView {
             }
         });
 
-        // Transición Paso 2 a Paso 1
         btnVolver.setOnAction(e -> {
             lblCirculo1.setText("1");
             lblCirculo1.setStyle("-fx-background-color: #0078B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 14;");
@@ -434,7 +428,6 @@ public class LoginView {
             }
         });
 
-        // Guardado final en la base de datos
         btnRegistrarme.setOnAction(e -> {
             boolean esJuridica = "JURIDICA".equals(cmbTipoPersona.getValue());
             String tipoDoc = cmbTipoDoc.getValue();

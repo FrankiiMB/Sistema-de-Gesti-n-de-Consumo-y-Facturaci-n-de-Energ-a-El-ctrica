@@ -25,9 +25,6 @@ public class VistaProcesoMorosidad {
 
     private final MorosidadDAO dao = new MorosidadDAO();
 
-    // =========================================================================
-    // VISTA 1: MONITOR DE MOROSIDAD, CORTES Y RECONEXIÓN EN CAMPO (HU-15 a HU-21)
-    // =========================================================================
     public Parent vistaMonitorMorosidadYCortes() {
         UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = u != null && u.nombreRol != null ? u.nombreRol : "";
@@ -35,10 +32,18 @@ public class VistaProcesoMorosidad {
         VBox root = new VBox(12);
         root.setPadding(new Insets(18, 26, 18, 26));
 
+        HBox headerMonitor = new HBox(12);
+        headerMonitor.setAlignment(Pos.CENTER_LEFT);
         Label lblTitulo = new Label("Monitor de Morosidad, Cortes y Reconexión");
         lblTitulo.setFont(Font.font("System", FontWeight.BOLD, 18));
 
-        Label lblSub = new Label("Suministros con deuda vencida, cortes progresivos (Tipo I/II/III), convenios activos o reconexiones pendientes (RN-15).");
+        Region spMonitor = new Region();
+        HBox.setHgrow(spMonitor, Priority.ALWAYS);
+
+        Button btnActualizar = IconosUI.botonSoloIcono(IconosUI.REFRESH, "Actualizar cartera de morosidad", "#0F172A", "#E2E8F0", "#CBD5E1", 34);
+        headerMonitor.getChildren().addAll(lblTitulo, spMonitor, btnActualizar);
+
+        Label lblSub = new Label("Suministros con deuda vencida, cortes progresivos (Tipo I/II/III), convenios activos o reconexiones pendientes.");
         lblSub.setStyle("-fx-text-fill: #475569;");
 
         TableView<SuministroMorosidadFila> tabla = new TableView<>();
@@ -91,46 +96,36 @@ public class VistaProcesoMorosidad {
         FlowPane barraBotones = new FlowPane(8, 8);
         barraBotones.setAlignment(Pos.CENTER_LEFT);
 
-        Button btnActualizar = new Button("↻ Actualizar Cartera");
-        barraBotones.getChildren().add(btnActualizar);
-
         boolean esSupCobranzas = "Supervisor de Cobranzas".equalsIgnoreCase(rol);
         boolean esSupComercial = "Supervisor de Control Comercial".equalsIgnoreCase(rol);
         boolean esContratistaCorte = "Contratista ejecutor de corte y reconexión".equalsIgnoreCase(rol);
         boolean esTecnicoComercial = "Técnico Supervisor Comercial".equalsIgnoreCase(rol);
 
-        Button btnProgramarCorte = new Button("Programar Orden de Corte (HU-16)");
-        btnProgramarCorte.setStyle("-fx-background-color: #B91C1C; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnProgramarCorte = IconosUI.botonConIconoColor("Programar Orden de Corte", IconosUI.BOLT_OFF, "#FFFFFF", "#B91C1C");
         btnProgramarCorte.setDisable(true);
 
-        Button btnVerificarPagosCorte = new Button("Verificar Pagos Pre-Corte (RN-16)");
+        Button btnVerificarPagosCorte = IconosUI.botonConIcono("Verificar Pagos Pre-Corte", IconosUI.CHECK, "#0F4C81");
         btnVerificarPagosCorte.setDisable(true);
 
-        Button btnGenerarReconexion = new Button("Autorizar Orden de Reconexión (HU-20)");
-        btnGenerarReconexion.setStyle("-fx-background-color: #15803D; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnGenerarReconexion = IconosUI.botonConIconoColor("Autorizar Orden de Reconexión", IconosUI.BOLT, "#FFFFFF", "#15803D");
         btnGenerarReconexion.setDisable(true);
 
-        Button btnBajaDefinitiva = new Button("Baja Definitiva por Morosidad (RN-22)");
+        Button btnBajaDefinitiva = IconosUI.botonConIcono("Baja Definitiva por Morosidad", IconosUI.BLOCK, "#B91C1C");
         btnBajaDefinitiva.setDisable(true);
 
-        Button btnEjecutarCorte = new Button("Ejecutar Corte en Campo + Etiqueta (HU-17)");
-        btnEjecutarCorte.setStyle("-fx-background-color: #B91C1C; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnEjecutarCorte = IconosUI.botonConIconoColor("Ejecutar Corte en Campo y Dejar Etiqueta", IconosUI.BOLT_OFF, "#FFFFFF", "#B91C1C");
         btnEjecutarCorte.setDisable(true);
 
-        Button btnEjecutarReconexion = new Button("Ejecutar Reconexión en Campo (HU-21)");
-        btnEjecutarReconexion.setStyle("-fx-background-color: #15803D; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnEjecutarReconexion = IconosUI.botonConIconoColor("Ejecutar Reconexión en Campo", IconosUI.BOLT, "#FFFFFF", "#15803D");
         btnEjecutarReconexion.setDisable(true);
 
-        Button btnAuditarCorte = new Button("Inspeccionar Corte y Aplicar Cargo (HU-17 / RN-18)");
-        btnAuditarCorte.setStyle("-fx-background-color: #1D4ED8; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnAuditarCorte = IconosUI.botonConIconoColor("Inspeccionar Corte y Aplicar Cargo", IconosUI.CHECK, "#FFFFFF", "#1D4ED8");
         btnAuditarCorte.setDisable(true);
 
-        Button btnAuditarReconexion = new Button("Inspeccionar Reconexión y Activar (HU-21)");
-        btnAuditarReconexion.setStyle("-fx-background-color: #15803D; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnAuditarReconexion = IconosUI.botonConIconoColor("Inspeccionar Reconexión y Activar", IconosUI.CHECK, "#FFFFFF", "#15803D");
         btnAuditarReconexion.setDisable(true);
 
-        Button btnClandestina = new Button("Reportar Reconexión No Autorizada (HU-21 / RN-17)");
-        btnClandestina.setStyle("-fx-background-color: #B45309; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnClandestina = IconosUI.botonConIconoColor("Reportar Reconexión No Autorizada", IconosUI.WARNING, "#FFFFFF", "#B45309");
         btnClandestina.setDisable(true);
 
         if (esSupCobranzas || esSupComercial) {
@@ -146,7 +141,6 @@ public class VistaProcesoMorosidad {
             barraBotones.getChildren().addAll(btnAuditarCorte, btnAuditarReconexion, btnClandestina);
         }
 
-        // Tarjetas KPI inferiores
         Label lblMonSum = new Label("Sin selección");
         Label lblMonPredio = new Label("Seleccione una fila para ver el predio y medidor");
         Label lblMonBadge = crearBadge("SIN SELECCIÓN", "#E2E8F0", "#475569");
@@ -237,7 +231,7 @@ public class VistaProcesoMorosidad {
             task.setOnSucceeded(ev -> {
                 List<SuministroMorosidadFila> datos = task.getValue();
                 tabla.setItems(FXCollections.observableArrayList(datos));
-                tabla.setPlaceholder(new Label("Sin suministros morosos, cortados ni pendientes de reconexión (RN-15)."));
+                tabla.setPlaceholder(new Label("Sin suministros morosos, cortados ni pendientes de reconexión."));
                 if (seleccionadoPrevio != null) {
                     datos.stream()
                             .filter(f -> seleccionadoPrevio.equals(f.numeroSuministro))
@@ -282,7 +276,7 @@ public class VistaProcesoMorosidad {
                             "El suministro aún mantiene 2 o más facturaciones vencidas sin convenio. La orden "
                             + sel.idOrdenCorte + " continúa habilitada.");
                 } else {
-                    mostrarAlerta(Alert.AlertType.INFORMATION, "Orden de Corte Anulada (RN-16)",
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "Orden de Corte Anulada",
                             "Se detectó pago previo o convenio vigente. La orden " + sel.idOrdenCorte + " ha sido ANULADA automáticamente.");
                 }
             } catch (SQLException ex) {
@@ -297,7 +291,7 @@ public class VistaProcesoMorosidad {
                 String idRex = dao.generarOrdenReconexion(sel);
                 recargarAsync.run();
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Orden de Reconexión Generada",
-                        "Orden " + idRex + " emitida y enviada al Contratista ejecutor (RN-21 verificada).");
+                        "Orden " + idRex + " emitida y enviada al Contratista ejecutor tras verificar regularización.");
             } catch (SQLException ex) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Validación de Reconexión", ex.getMessage());
             }
@@ -309,7 +303,7 @@ public class VistaProcesoMorosidad {
             Alert conf = new Alert(Alert.AlertType.CONFIRMATION,
                     "¿Confirmar BAJA DEFINITIVA del contrato para el suministro " + sel.numeroSuministro + "?",
                     ButtonType.YES, ButtonType.NO);
-            conf.setHeaderText("Confirmación de Baja Definitiva (RN-22)");
+            conf.setHeaderText("Confirmación de Baja Definitiva");
             if (conf.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
                 try {
                     dao.darDeBajaDefinitivaPorMorosidad(sel);
@@ -336,7 +330,7 @@ public class VistaProcesoMorosidad {
                     dao.ejecutarCorteEnCampo(sel, lec, u.codigoUsuario);
                     recargarAsync.run();
                     mostrarAlerta(Alert.AlertType.INFORMATION, "Corte Ejecutado",
-                            "Corte registrado en campo y etiqueta de identificación dejada en el predio (HU-17).");
+                            "Corte registrado en campo y etiqueta de identificación dejada en el predio.");
                 } catch (NumberFormatException nfe) {
                     mostrarAlerta(Alert.AlertType.ERROR, "Dato inválido", "Ingrese un valor numérico válido.");
                 } catch (SQLException ex) {
@@ -412,13 +406,10 @@ public class VistaProcesoMorosidad {
 
         recargarAsync.run();
 
-        root.getChildren().addAll(lblTitulo, lblSub, barraBotones, tabla, panelDetalle);
+        root.getChildren().addAll(headerMonitor, lblSub, barraBotones, tabla, panelDetalle);
         return root;
     }
 
-    // =========================================================================
-    // VISTA 2: RECAUDACIÓN CAR, CONCILIACIÓN, CONVENIOS Y RECONEXIÓN (HU-18 a HU-20)
-    // =========================================================================
     public Parent vistaPagosYReconexion() {
         UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = u != null && u.nombreRol != null ? u.nombreRol : "";
@@ -438,10 +429,9 @@ public class VistaProcesoMorosidad {
         Region spHead = new Region();
         HBox.setHgrow(spHead, Priority.ALWAYS);
 
-        Button btnRefrescar = new Button("↻ Actualizar");
+        Button btnRefrescar = IconosUI.botonSoloIcono(IconosUI.REFRESH, "Actualizar recibos y estado de cuenta", "#0F172A", "#E2E8F0", "#CBD5E1", 34);
         headerBox.getChildren().addAll(lblTitulo, spHead, btnRefrescar);
 
-        // --- SECCIÓN A: RECIBOS Y PAGOS EN CAR ---
         TableView<ReciboPagoFila> tablaRecibos = new TableView<>();
         tablaRecibos.setPrefHeight(205);
         tablaRecibos.setPlaceholder(new Label("Cargando recibos..."));
@@ -474,7 +464,6 @@ public class VistaProcesoMorosidad {
         tablaRecibos.getColumns().addAll(colNro, colSum, colVenc, colCap, colMora, colTot, colEst);
         tablaRecibos.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        // --- SECCIÓN B: RESUMEN POR SUMINISTRO PARA CONVENIOS Y RECONEXIÓN ---
         TableView<SuministroMorosidadFila> tablaCuentas = new TableView<>();
         tablaCuentas.setPrefHeight(170);
         tablaCuentas.setPlaceholder(new Label("Cargando estados de cuenta..."));
@@ -503,7 +492,6 @@ public class VistaProcesoMorosidad {
         tablaCuentas.getColumns().addAll(colCSum, colCEst, colCDeuda, colCConv, colCRecx);
         tablaCuentas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        // Controles Sección A
         FlowPane boxPagoCar = new FlowPane(8, 8);
         boxPagoCar.setAlignment(Pos.CENTER_LEFT);
 
@@ -515,16 +503,13 @@ public class VistaProcesoMorosidad {
         txtMontoPago.setPrefWidth(120);
         txtMontoPago.setDisable(true);
 
-        Button btnPagarCar = new Button("Registrar Pago Completo en CAR (HU-18 / RN-20)");
-        btnPagarCar.setStyle("-fx-background-color: #0284C7; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnPagarCar = IconosUI.botonConIconoColor("Registrar Pago Completo en CAR", IconosUI.MONEY, "#FFFFFF", "#0284C7");
         btnPagarCar.setDisable(true);
 
-        Button btnConciliar = new Button("Conciliar Pago CAR y Actualizar Saldo (HU-19)");
-        btnConciliar.setStyle("-fx-background-color: #15803D; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnConciliar = IconosUI.botonConIconoColor("Conciliar Pago CAR y Actualizar Saldo", IconosUI.CHECK, "#FFFFFF", "#15803D");
         btnConciliar.setDisable(true);
 
-        Button btnReversar = new Button("Reversar por Cheque Sin Fondos (HU-19)");
-        btnReversar.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnReversar = IconosUI.botonConIconoColor("Reversar por Cheque Sin Fondos", IconosUI.UNDO, "#FFFFFF", "#DC2626");
         btnReversar.setDisable(true);
 
         boolean esCar = "Entidad Recaudadora / CAR".equalsIgnoreCase(rol);
@@ -538,7 +523,6 @@ public class VistaProcesoMorosidad {
             boxPagoCar.getChildren().addAll(btnConciliar, btnReversar);
         }
 
-        // Controles Sección B
         FlowPane boxConvenios = new FlowPane(8, 8);
         boxConvenios.setAlignment(Pos.CENTER_LEFT);
 
@@ -549,20 +533,18 @@ public class VistaProcesoMorosidad {
         CheckBox chkCartaPoder = new CheckBox("Carta poder legalizada (si es inquilino)");
         chkCartaPoder.setDisable(true);
 
-        Button btnAprobarConvenio = new Button(esSupCobranzas
-                ? "Aprobar Convenio de Pago (HU-18)"
-                : "Suscribir Convenio de Pago (HU-18)");
-        btnAprobarConvenio.setStyle("-fx-background-color: #1D4ED8; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnAprobarConvenio = IconosUI.botonConIconoColor(
+                esSupCobranzas ? "Aprobar Convenio de Pago" : "Suscribir Convenio de Pago",
+                IconosUI.DOC_SIGN, "#FFFFFF", "#1D4ED8");
         btnAprobarConvenio.setDisable(true);
 
-        Button btnPagarCuota = new Button("Pagar Cuota Convenio");
+        Button btnPagarCuota = IconosUI.botonConIcono("Pagar Cuota Convenio", IconosUI.MONEY, "#15803D");
         btnPagarCuota.setDisable(true);
 
-        Button btnIncumplirConv = new Button("Marcar Convenio Incumplido (HU-20)");
+        Button btnIncumplirConv = IconosUI.botonConIcono("Marcar Convenio Incumplido", IconosUI.WARNING, "#B45309");
         btnIncumplirConv.setDisable(true);
 
-        Button btnAutorizarRecx = new Button("Generar Orden Reconexión (RN-21)");
-        btnAutorizarRecx.setStyle("-fx-background-color: #15803D; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button btnAutorizarRecx = IconosUI.botonConIconoColor("Generar Orden de Reconexión", IconosUI.BOLT, "#FFFFFF", "#15803D");
         btnAutorizarRecx.setDisable(true);
 
         if (esSupCobranzas || esCliente) {
@@ -572,7 +554,6 @@ public class VistaProcesoMorosidad {
             boxConvenios.getChildren().addAll(btnIncumplirConv, btnAutorizarRecx);
         }
 
-        // Tarjetas KPI inferiores
         Label lblRecNro = new Label("Sin recibo seleccionado");
         Label lblRecDesglose = new Label("Capital: S/ 0.00  ·  Mora: S/ 0.00  ·  Corte: S/ 0.00");
         Label lblRecBadge = crearBadge("SIN SELECCIÓN", "#E2E8F0", "#475569");
@@ -897,7 +878,7 @@ public class VistaProcesoMorosidad {
                 dao.marcarConvenioIncumplido(sel);
                 recargarTodoAsync.run();
                 mostrarAlerta(Alert.AlertType.WARNING, "Convenio Incumplido",
-                        "El convenio pasó a NO VIGENTE. Se mantiene el corte del servicio (HU-20).");
+                        "El convenio pasó a NO VIGENTE. Se mantiene el corte del servicio.");
             } catch (SQLException ex) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Convenio", ex.getMessage());
             }
@@ -912,7 +893,7 @@ public class VistaProcesoMorosidad {
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Orden de Reconexión Emitida",
                         "Orden " + idRex + " generada tras verificar regularización de deuda o convenio vigente.");
             } catch (SQLException ex) {
-                mostrarAlerta(Alert.AlertType.WARNING, "Validación RN-21", ex.getMessage());
+                mostrarAlerta(Alert.AlertType.WARNING, "Validación de Reconexión", ex.getMessage());
             }
         });
 
@@ -933,9 +914,6 @@ public class VistaProcesoMorosidad {
         return root;
     }
 
-    // =========================================================================
-    // TARJETAS KPI VISUALES (DISEÑO MODERNO CON BORDE LATERAL Y BADGES)
-    // =========================================================================
     private HBox construirPanelTarjetasMonitor(
             Label lblSum, Label lblPredio, Label badgeEstado,
             Label lblDiag, Label lblDesglose, Label lblTotal) {

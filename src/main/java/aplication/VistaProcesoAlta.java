@@ -24,7 +24,6 @@ public class VistaProcesoAlta {
 
     private final AltaSuministroDAO altaDAO = new AltaSuministroDAO();
 
-    //Presentar Solicitud de Nuevo Suministro
     public Parent vistaPresentarSolicitud() {
         VBox root = new VBox(12);
         root.setPadding(new Insets(20, 30, 20, 30));
@@ -116,9 +115,11 @@ public class VistaProcesoAlta {
 
         panelDatos.setContent(grid);
 
-        FlowPane botones = new FlowPane(12, 8);
-        Button btnEnviar = new Button("Enviar solicitud");
-        Button btnLimpiar = new Button("Limpiar");
+        HBox botones = new HBox(10);
+        botones.setAlignment(Pos.CENTER_LEFT);
+
+        Button btnEnviar = IconosUI.botonConIconoColor("Enviar solicitud", IconosUI.SEND, "#FFFFFF", "#0F4C81");
+        Button btnLimpiar = IconosUI.botonSoloIcono(IconosUI.CLEAR, "Limpiar formulario", "#475569", "#E2E8F0", "#CBD5E1", 34);
 
         btnLimpiar.setOnAction(e -> {
             if (!esCliente) {
@@ -186,7 +187,6 @@ public class VistaProcesoAlta {
         return root;
     }
 
-    //Bandeja de Alta de Nuevo Suministro
     public Parent vistaBandejaAlta() {
         UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
@@ -230,7 +230,6 @@ public class VistaProcesoAlta {
         tabla.getColumns().addAll(colCod, colSol, colDoc, colCond, colPredio, colEstado, colEtapa);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        // Deseleccionar al volver a hacer clic sobre la fila ya seleccionada
         tabla.setRowFactory(tv -> {
             TableRow<SolicitudFila> row = new TableRow<>();
             row.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
@@ -286,9 +285,9 @@ public class VistaProcesoAlta {
 
         FlowPane acciones = new FlowPane(10, 8);
 
-        Button btnSubsanar = new Button("Subsanar Documentos Observados");
-        Button btnValidar = new Button("Validar Documentos y Predio");
-        Button btnObservarManual = new Button("Observar Expediente");
+        Button btnSubsanar = IconosUI.botonConIconoColor("Subsanar Documentos Observados", IconosUI.EDIT, "#FFFFFF", "#D97706");
+        Button btnValidar = IconosUI.botonConIconoColor("Validar Documentos y Predio", IconosUI.CHECK, "#FFFFFF", "#15803D");
+        Button btnObservarManual = IconosUI.botonConIconoColor("Observar Expediente", IconosUI.WARNING, "#FFFFFF", "#D97706");
         ComboBox<String> cmbTarifa = new ComboBox<>(FXCollections.observableArrayList("BT5B Residencial", "BT5B Comercial"));
         cmbTarifa.setValue("BT5B Residencial");
         TextField txtPotencia = new TextField("3.0");
@@ -296,14 +295,14 @@ public class VistaProcesoAlta {
         TextField txtPropietarioLegal = new TextField();
         txtPropietarioLegal.setPrefWidth(175);
         txtPropietarioLegal.setPromptText("Propietario (si es inquilino)");
-        Button btnContrato = new Button("Firmar Contrato y Cobrar");
+        Button btnContrato = IconosUI.botonConIconoColor("Firmar Contrato y Cobrar", IconosUI.DOC_SIGN, "#FFFFFF", "#0284C7");
 
-        Button btnFactOk = new Button("Aprobar Factibilidad");
-        Button btnFactNo = new Button("Rechazar Factibilidad");
-        Button btnProgInst = new Button("Programar Instalación de Medidor");
-        Button btnEjecInst = new Button("Instalar Acometida/Medidor y Enviar Acta");
-        Button btnHabilitar = new Button("Inspeccionar Conforme y Habilitar");
-        Button btnNoConforme = new Button("Observar Obra (Reprogramar)");
+        Button btnFactOk = IconosUI.botonConIconoColor("Aprobar Factibilidad", IconosUI.CHECK, "#FFFFFF", "#15803D");
+        Button btnFactNo = IconosUI.botonConIconoColor("Rechazar Factibilidad", IconosUI.CLOSE, "#FFFFFF", "#DC2626");
+        Button btnProgInst = IconosUI.botonConIconoColor("Programar Instalación de Medidor", IconosUI.CALENDAR, "#FFFFFF", "#0284C7");
+        Button btnEjecInst = IconosUI.botonConIconoColor("Instalar Acometida/Medidor y Enviar Acta", IconosUI.TOOLS, "#FFFFFF", "#0F4C81");
+        Button btnHabilitar = IconosUI.botonConIconoColor("Inspeccionar Conforme y Habilitar", IconosUI.BOLT, "#FFFFFF", "#15803D");
+        Button btnNoConforme = IconosUI.botonConIconoColor("Observar Obra (Reprogramar)", IconosUI.WARNING, "#FFFFFF", "#D97706");
 
         Runnable actualizarEstadoControles = () -> {
             SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();
@@ -409,7 +408,6 @@ public class VistaProcesoAlta {
             panelDetalle.setVisible(true);
             panelDetalle.setManaged(true);
 
-            // Reglas de habilitación exacta por etapa
             String etapaLimpia = limpiarEtiquetaEtapa(etapa);
             boolean sinSuministroAsignado = cli.getCodigoSuministro() == null || cli.getCodigoSuministro().isBlank();
             boolean enFactibilidad = est == EstadoSolicitud.PENDIENTE && etapaLimpia.startsWith("Expediente conforme");
@@ -452,7 +450,6 @@ public class VistaProcesoAlta {
         };
         recargarTabla.run();
 
-        // CLIENTE: Subsanar documentos observados
         if (esCliente) {
             btnSubsanar.setOnAction(e -> {
                 SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();
@@ -548,7 +545,6 @@ public class VistaProcesoAlta {
             acciones.getChildren().add(btnSubsanar);
         }
 
-        // AUXILIAR COMERCIAL
         if (esAdmin || "Auxiliar Comercial".equalsIgnoreCase(rol)) {
             AuxiliarComercial auxiliar = new AuxiliarComercial(
                     u != null && u.codigoUsuario != null ? u.codigoUsuario : "AXC-001", "Auxiliar Comercial");
@@ -673,7 +669,6 @@ public class VistaProcesoAlta {
             acciones.getChildren().addAll(btnValidar, btnObservarManual, cmbTarifa, txtPotencia, txtPropietarioLegal, btnContrato);
         }
 
-        // SUPERVISOR DE CONTROL COMERCIAL
         if (esAdmin || "Supervisor de Control Comercial".equalsIgnoreCase(rol)) {
             SupervisorControlComercial supComercial = new SupervisorControlComercial();
 
@@ -714,7 +709,6 @@ public class VistaProcesoAlta {
             acciones.getChildren().addAll(btnFactOk, btnFactNo);
         }
 
-        // SUPERVISOR DE CONTROL DE MEDICIONES
         if (esAdmin || "Supervisor de Control de Mediciones".equalsIgnoreCase(rol)) {
             btnProgInst.setOnAction(e -> {
                 SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();
@@ -732,7 +726,6 @@ public class VistaProcesoAlta {
             acciones.getChildren().add(btnProgInst);
         }
 
-        // CONTRATISTA DE INSTALACIÓN
         if (esAdmin || "Contratista de instalación".equalsIgnoreCase(rol)) {
             ContratistaInstalacion contratista = new ContratistaInstalacion("Contratista de Instalación");
 
@@ -754,7 +747,6 @@ public class VistaProcesoAlta {
             acciones.getChildren().add(btnEjecInst);
         }
 
-        // TÉCNICO SUPERVISOR DE MEDICIONES
         if (esAdmin || "Técnico Supervisor de Mediciones".equalsIgnoreCase(rol)) {
             btnHabilitar.setOnAction(e -> {
                 SolicitudFila fila = tabla.getSelectionModel().getSelectedItem();

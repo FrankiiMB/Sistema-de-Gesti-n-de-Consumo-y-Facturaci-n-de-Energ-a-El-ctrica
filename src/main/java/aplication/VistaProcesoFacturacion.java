@@ -25,7 +25,6 @@ public class VistaProcesoFacturacion {
 
     private final LecturaFacturacionDAO dao = new LecturaFacturacionDAO();
 
-    // CRONOGRAMA, TOMA DE LECTURA EN CAMPO Y SUPERVISIÓN DE MEDICIONES
     public Parent vistaTomaLectura() {
         UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
@@ -38,7 +37,6 @@ public class VistaProcesoFacturacion {
         lblTitulo.setFont(Font.font("System", FontWeight.BOLD, 18));
         root.getChildren().add(lblTitulo);
 
-        // TABLA DE ÓRDENES Y CRONOGRAMA PROGRAMADO
         TitledPane panelOrdenes = new TitledPane();
         panelOrdenes.setText("Órdenes de Lectura Programadas y Asignadas al Contratista");
         panelOrdenes.setCollapsible(false);
@@ -76,7 +74,6 @@ public class VistaProcesoFacturacion {
         tablaOrdenes.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         panelOrdenes.setContent(tablaOrdenes);
 
-        // TABLA CENTRAL DE LECTURAS TOMADAS EN CAMPO
         TableView<CicloLecturaFila> tabla = new TableView<>();
         tabla.setPrefHeight(200);
 
@@ -119,7 +116,6 @@ public class VistaProcesoFacturacion {
             return row;
         });
 
-        // PANEL DE DETALLE ESTRUCTURADO DE LECTURA E INCIDENCIA
         TitledPane panelDetalle = new TitledPane();
         panelDetalle.setText("Detalle de Lectura e Incidencia");
         panelDetalle.setCollapsible(false);
@@ -143,7 +139,6 @@ public class VistaProcesoFacturacion {
             }
         };
 
-        // PANEL 1: ASISTENTE DE FACTURACIÓN - PROGRAMAR CRONOGRAMA
         if (esAdmin || "Asistente de Facturación".equalsIgnoreCase(rol)) {
             TitledPane panelAsistente = new TitledPane();
             panelAsistente.setText("Programación de Periodo (~30 días) y Órdenes de Lectura");
@@ -170,7 +165,7 @@ public class VistaProcesoFacturacion {
             dpInicio.valueProperty().addListener((o, a, n) -> actualizarDias.run());
             dpFin.valueProperty().addListener((o, a, n) -> actualizarDias.run());
 
-            Button btnProgramar = new Button("Programar Cronograma y Enviar Órdenes");
+            Button btnProgramar = IconosUI.botonConIconoColor("Programar Cronograma y Enviar Órdenes", IconosUI.CALENDAR, "#FFFFFF", "#0F4C81");
 
             gridAsis.add(new Label("Fecha Inicio Periodo:"), 0, 0); gridAsis.add(dpInicio, 1, 0);
             gridAsis.add(new Label("Fecha Fin Periodo:"), 2, 0);    gridAsis.add(dpFin, 3, 0);
@@ -193,8 +188,7 @@ public class VistaProcesoFacturacion {
 
         root.getChildren().add(panelOrdenes);
 
-        // PANEL 2: CONTRATISTA DE LECTURA - TOMA EN CAMPO E INCIDENCIAS
-        Button btnReenviarCorregida = new Button("Reevaluar Visita y Reenviar Corrección");
+        Button btnReenviarCorregida = IconosUI.botonConIconoColor("Reevaluar Visita y Reenviar Corrección", IconosUI.REFRESH, "#FFFFFF", "#0284C7");
         btnReenviarCorregida.setDisable(true);
 
         if (esAdmin || "Contratista de Lectura".equalsIgnoreCase(rol)) {
@@ -207,14 +201,10 @@ public class VistaProcesoFacturacion {
             gridCampo.setVgap(10);
             gridCampo.setPadding(new Insets(12));
 
-            ColumnConstraints colLbl1 = new ColumnConstraints();
-            colLbl1.setMinWidth(155);
-            ColumnConstraints colField1 = new ColumnConstraints();
-            colField1.setHgrow(Priority.ALWAYS);
-            ColumnConstraints colLbl2 = new ColumnConstraints();
-            colLbl2.setMinWidth(145);
-            ColumnConstraints colField2 = new ColumnConstraints();
-            colField2.setHgrow(Priority.ALWAYS);
+            ColumnConstraints colLbl1 = new ColumnConstraints(); colLbl1.setMinWidth(155);
+            ColumnConstraints colField1 = new ColumnConstraints(); colField1.setHgrow(Priority.ALWAYS);
+            ColumnConstraints colLbl2 = new ColumnConstraints(); colLbl2.setMinWidth(145);
+            ColumnConstraints colField2 = new ColumnConstraints(); colField2.setHgrow(Priority.ALWAYS);
             gridCampo.getColumnConstraints().addAll(colLbl1, colField1, colLbl2, colField2);
 
             cmbOrdenes.setMaxWidth(Double.MAX_VALUE);
@@ -265,7 +255,7 @@ public class VistaProcesoFacturacion {
                 }
             });
 
-            Button btnRegistrarToma = new Button("Enviar Lectura / Incidencia");
+            Button btnRegistrarToma = IconosUI.botonConIconoColor("Enviar Lectura / Incidencia", IconosUI.SEND, "#FFFFFF", "#0F4C81");
 
             gridCampo.add(new Label("Orden / Ruta Programada:"), 0, 0); gridCampo.add(cmbOrdenes, 1, 0);
             gridCampo.add(new Label("Suministro Activo:"), 2, 0);       gridCampo.add(cmbSuministros, 3, 0);
@@ -365,12 +355,11 @@ public class VistaProcesoFacturacion {
             root.getChildren().add(panelContratista);
         }
 
-        // PANEL 3: ACCIONES DE SUPERVISIÓN
         FlowPane accionesSupervision = new FlowPane(10, 8);
-        Button btnVerificarTecnico = new Button("Verificar Lectura y Pre-calcular");
-        Button btnSolicitarNuevaLectura = new Button("Solicitar Nueva Lectura / Corrección al Contratista");
-        Button btnEstimarSupervisor = new Button("Registrar Lectura Estimada con Justificación");
-        Button btnCambioMedidor = new Button("Autorizar Cálculo Especial (Cambio Medidor / Dial)");
+        Button btnVerificarTecnico = IconosUI.botonConIconoColor("Verificar Lectura y Pre-calcular", IconosUI.CHECK, "#FFFFFF", "#15803D");
+        Button btnSolicitarNuevaLectura = IconosUI.botonConIconoColor("Solicitar Nueva Lectura al Contratista", IconosUI.UNDO, "#FFFFFF", "#D97706");
+        Button btnEstimarSupervisor = IconosUI.botonConIconoColor("Registrar Lectura Estimada", IconosUI.EDIT, "#FFFFFF", "#0284C7");
+        Button btnCambioMedidor = IconosUI.botonConIconoColor("Autorizar Cálculo Especial (Medidor / Dial)", IconosUI.TOOLS, "#FFFFFF", "#1D4ED8");
 
         if (esAdmin || "Técnico Supervisor de Mediciones".equalsIgnoreCase(rol)) {
             btnVerificarTecnico.setOnAction(e -> {
@@ -556,7 +545,6 @@ public class VistaProcesoFacturacion {
         return root;
     }
 
-    // VISTA 2B: PRE-FACTURACIÓN, EMISIÓN DE RECIBOS Y REPARTO
     public Parent vistaPreFacturacionYReparto() {
         UsuarioDTO u = SesionUsuario.getUsuario();
         String rol = (u != null && u.nombreRol != null) ? u.nombreRol : "";
@@ -620,7 +608,6 @@ public class VistaProcesoFacturacion {
             return row;
         });
 
-        // PANEL DE DESGLOSE TARIFARIO E HISTÓRICO EN TARJETA PROFESIONAL
         TitledPane panelDesglose = new TitledPane();
         panelDesglose.setText("Detalle Tarifario e Histórico del Recibo");
         panelDesglose.setCollapsible(false);
@@ -634,18 +621,17 @@ public class VistaProcesoFacturacion {
 
         FlowPane acciones = new FlowPane(10, 8);
 
-        Button btnDerivarObs = new Button("Derivar Observación a Mediciones");
-        Button btnEmitirRecibo = new Button("Emitir Recibo Oficial");
+        Button btnDerivarObs = IconosUI.botonConIconoColor("Derivar Observación a Mediciones", IconosUI.UNDO, "#FFFFFF", "#D97706");
+        Button btnEmitirRecibo = IconosUI.botonConIconoColor("Emitir Recibo Oficial", IconosUI.RECEIPT, "#FFFFFF", "#15803D");
         ComboBox<String> cmbRutaReparto = new ComboBox<>(FXCollections.observableArrayList(
                 "RUTA-01 (Centro Chimbote)",
                 "RUTA-02 (Nuevo Chimbote)"
         ));
         cmbRutaReparto.setValue("RUTA-01 (Centro Chimbote)");
-        Button btnAsignarReparto = new Button("Asignar a Orden de Reparto");
-        Button btnEntregarRecibo = new Button("Registrar Entrega en Ruta");
-        Button btnPagarRecibo = new Button("Pagar Recibo");
+        Button btnAsignarReparto = IconosUI.botonConIconoColor("Asignar a Orden de Reparto", IconosUI.TRUCK, "#FFFFFF", "#0284C7");
+        Button btnEntregarRecibo = IconosUI.botonConIconoColor("Registrar Entrega en Ruta", IconosUI.CHECK, "#FFFFFF", "#15803D");
+        Button btnPagarRecibo = IconosUI.botonConIconoColor("Pagar Recibo", IconosUI.MONEY, "#FFFFFF", "#15803D");
 
-        // ANALISTA DE FACTURACIÓN
         if (esAdmin || "Analista de Facturación".equalsIgnoreCase(rol)) {
             btnDerivarObs.setOnAction(e -> {
                 CicloLecturaFila sel = tabla.getSelectionModel().getSelectedItem();
@@ -686,7 +672,6 @@ public class VistaProcesoFacturacion {
             acciones.getChildren().addAll(btnDerivarObs, btnEmitirRecibo);
         }
 
-        // ASISTENTE DE FACTURACIÓN: Agrupar en Reparto
         if (esAdmin || "Asistente de Facturación".equalsIgnoreCase(rol)) {
             btnAsignarReparto.setOnAction(e -> {
                 CicloLecturaFila sel = tabla.getSelectionModel().getSelectedItem();
@@ -704,7 +689,6 @@ public class VistaProcesoFacturacion {
             acciones.getChildren().addAll(cmbRutaReparto, btnAsignarReparto);
         }
 
-        // CONTRATISTA DE REPARTO: Registrar Entrega y Resultado del Reparto
         if (esAdmin || "Contratista de Reparto".equalsIgnoreCase(rol)) {
             btnEntregarRecibo.setOnAction(e -> {
                 CicloLecturaFila sel = tabla.getSelectionModel().getSelectedItem();
@@ -752,7 +736,6 @@ public class VistaProcesoFacturacion {
             acciones.getChildren().add(btnEntregarRecibo);
         }
 
-        // CLIENTE: Pagar Recibo Entregado
         if (esCliente || esAdmin) {
             btnPagarRecibo.setOnAction(e -> {
                 CicloLecturaFila sel = tabla.getSelectionModel().getSelectedItem();

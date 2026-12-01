@@ -69,7 +69,7 @@ public class VistaAdminUsuarios {
         PasswordField txtClave = new PasswordField();
         txtClave.setPromptText("Ingrese contraseña");
 
-        Button btnGuardar = new Button("Registrar");
+        Button btnGuardar = IconosUI.botonConIconoColor("Registrar", IconosUI.USER_ADD, "#FFFFFF", "#0F4C81");
         btnGuardar.setMinWidth(Region.USE_PREF_SIZE);
 
         Runnable actualizarCodigoGenerado = () -> {
